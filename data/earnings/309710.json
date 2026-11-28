@@ -124,6 +124,20 @@
   "name": "아이티켐",
   "quarterly": [
     {
+      "period": "2026Q3",
+      "stac_yymm": "202609",
+      "fiscal_year_end": "202612",
+      "fiscal_quarter": 3,
+      "revenue": 77.95009894,
+      "operating_profit": -31.58480157,
+      "net_income": -23.79305639,
+      "op_margin": -40.51925783225953,
+      "yoy_revenue": -71.34187538970588,
+      "yoy_op": -163.20667975,
+      "qoq_revenue": -48.377417920529794,
+      "qoq_op": -12.80286275
+    },
+    {
       "period": "2026Q2",
       "stac_yymm": "202606",
       "fiscal_year_end": "202612",
@@ -445,10 +459,15 @@
     }
   ],
   "ratios": {
-    "roe": -32.84,
-    "eps": -451,
-    "bps": 4800,
-    "debt_ratio": 206.07
+    "period": "2026Q3",
+    "basis": "ytd",
+    "roe": -32.39217430338545,
+    "eps": -999,
+    "bps": 3997.0850377103266,
+    "bps_shares_as_of": "2026-09-30",
+    "debt_ratio": 239.09614057548256,
+    "op_margin": -21.50658030124506,
+    "net_margin": -35.06073457747539
   },
   "ticker": "309710",
   "warnings": [

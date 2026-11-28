@@ -180,6 +180,20 @@
   "name": "서암기계공업",
   "quarterly": [
     {
+      "period": "2026Q3",
+      "stac_yymm": "202609",
+      "fiscal_year_end": "202612",
+      "fiscal_quarter": 3,
+      "revenue": 145.33496042,
+      "operating_profit": 3.61702503,
+      "net_income": 1.06920525,
+      "op_margin": 2.488750827431505,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": 7.655526237037027,
+      "qoq_op": -63.829749699999994
+    },
+    {
       "period": "2026Q2",
       "stac_yymm": "202606",
       "fiscal_year_end": "202612",
@@ -543,9 +557,15 @@
     }
   ],
   "ratios": {
-    "eps": 77,
-    "bps": 5426,
-    "debt_ratio": 24.48
+    "period": "2026Q3",
+    "basis": "ytd",
+    "roe": 2.9053959414707062,
+    "eps": 85,
+    "bps": 5352.87160015873,
+    "bps_shares_as_of": "2026-09-30",
+    "debt_ratio": 24.829354644235377,
+    "op_margin": 2.4488301454942145,
+    "net_margin": 2.7567319832231068
   },
   "ticker": "100660",
   "warnings": [
