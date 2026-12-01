@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-11-21T17:42:08Z",
+  "updated_at": "2026-12-01T17:42:39Z",
   "latest_total": {
     "date": "2026-11-01",
     "month_label": "2026년 11월",
     "release_type": "provisional",
-    "export_usd": 77400236585,
-    "import_usd": 50286660160,
-    "balance_usd": 27113576425,
+    "export_usd": 121638555933,
+    "import_usd": 73029153083,
+    "balance_usd": 48609402850,
     "source": "CUSTOMS_NEWT",
     "source_url": "http://apis.data.go.kr/1220000/Newtrade/getNewtradeList"
   },
@@ -15,9 +15,9 @@
       "date": "2026-11-01",
       "month_label": "2026년 11월",
       "release_type": "provisional",
-      "export_usd": 77400236585,
-      "import_usd": 50286660160,
-      "balance_usd": 27113576425,
+      "export_usd": 121638555933,
+      "import_usd": 73029153083,
+      "balance_usd": 48609402850,
       "source": "CUSTOMS_NEWT",
       "source_url": "http://apis.data.go.kr/1220000/Newtrade/getNewtradeList"
     },
@@ -483,6 +483,36 @@
     }
   ],
   "release_snapshots": [
+    {
+      "release_date": "2026-12-01",
+      "release_label": "12/1",
+      "period_label": "11월 전체",
+      "period_start": "2026-11-01",
+      "period_end": "2026-11-30",
+      "release_type": "monthly_provisional",
+      "export_usd": 121638556000,
+      "import_usd": 73029153000,
+      "balance_usd": 48609403000,
+      "export_yoy_pct": 100.2194473331174,
+      "import_yoy_pct": 42.399757198090924,
+      "source": "CUSTOMS_PRLST",
+      "source_url": "https://apis.data.go.kr/1220000/prlstMmUtPrviExpAcrs/getPrlstMmUtPrviExpAcrs;https://apis.data.go.kr/1220000/prlstMmUtPrviImpAcrs/getPrlstMmUtPrviImpAcrs"
+    },
+    {
+      "release_date": "2026-11-21",
+      "release_label": "11/21",
+      "period_label": "11월 1~20일",
+      "period_start": "2026-11-01",
+      "period_end": "2026-11-20",
+      "release_type": "flash_20d",
+      "export_usd": 77400237000,
+      "import_usd": 50288212000,
+      "balance_usd": 27112025000,
+      "export_yoy_pct": 101.46165186596126,
+      "import_yoy_pct": 39.43167248844865,
+      "source": "CUSTOMS_PRLST",
+      "source_url": "https://apis.data.go.kr/1220000/prlstMmUtPrviExpAcrs/getPrlstMmUtPrviExpAcrs;https://apis.data.go.kr/1220000/prlstMmUtPrviImpAcrs/getPrlstMmUtPrviImpAcrs"
+    },
     {
       "release_date": "2026-11-11",
       "release_label": "11/11",
@@ -2573,12 +2603,12 @@
     {
       "date": "2026-11-01",
       "month_label": "2026년 11월",
-      "release_type": "flash_10d",
+      "release_type": "monthly_provisional",
       "item_code": "EXP01",
       "item_name": "반도체",
       "rank": 1,
-      "export_usd": 16632115000,
-      "export_yoy_pct": 331.1905568054372,
+      "export_usd": 63172473000,
+      "export_yoy_pct": 262.1735513352742,
       "has_export_yoy": true,
       "source": "CUSTOMS_PRLST_EXPORT",
       "source_url": "https://apis.data.go.kr/1220000/prlstMmUtPrviExpAcrs/getPrlstMmUtPrviExpAcrs"
@@ -2586,12 +2616,12 @@
     {
       "date": "2026-11-01",
       "month_label": "2026년 11월",
-      "release_type": "flash_10d",
+      "release_type": "monthly_provisional",
       "item_code": "EXP02",
       "item_name": "철강제품",
       "rank": 2,
-      "export_usd": 1199035000,
-      "export_yoy_pct": 38.80756322853032,
+      "export_usd": 4241023000,
+      "export_yoy_pct": 21.852650173023505,
       "has_export_yoy": true,
       "source": "CUSTOMS_PRLST_EXPORT",
       "source_url": "https://apis.data.go.kr/1220000/prlstMmUtPrviExpAcrs/getPrlstMmUtPrviExpAcrs"
@@ -2599,12 +2629,12 @@
     {
       "date": "2026-11-01",
       "month_label": "2026년 11월",
-      "release_type": "flash_10d",
+      "release_type": "monthly_provisional",
       "item_code": "EXP03",
       "item_name": "승용차",
       "rank": 3,
-      "export_usd": 1474207000,
-      "export_yoy_pct": -4.338676593974702,
+      "export_usd": 5885388000,
+      "export_yoy_pct": -2.6188587947408717,
       "has_export_yoy": true,
       "source": "CUSTOMS_PRLST_EXPORT",
       "source_url": "https://apis.data.go.kr/1220000/prlstMmUtPrviExpAcrs/getPrlstMmUtPrviExpAcrs"
@@ -2612,12 +2642,12 @@
     {
       "date": "2026-11-01",
       "month_label": "2026년 11월",
-      "release_type": "flash_10d",
+      "release_type": "monthly_provisional",
       "item_code": "EXP04",
       "item_name": "석유제품",
       "rank": 4,
-      "export_usd": 2011716000,
-      "export_yoy_pct": 100.7354019715159,
+      "export_usd": 6162489000,
+      "export_yoy_pct": 85.95583582507055,
       "has_export_yoy": true,
       "source": "CUSTOMS_PRLST_EXPORT",
       "source_url": "https://apis.data.go.kr/1220000/prlstMmUtPrviExpAcrs/getPrlstMmUtPrviExpAcrs"
@@ -2625,12 +2655,12 @@
     {
       "date": "2026-11-01",
       "month_label": "2026년 11월",
-      "release_type": "flash_10d",
+      "release_type": "monthly_provisional",
       "item_code": "EXP05",
       "item_name": "무선통신기기",
       "rank": 5,
-      "export_usd": 628536000,
-      "export_yoy_pct": 35.07839900969672,
+      "export_usd": 1938494000,
+      "export_yoy_pct": 25.986021585043588,
       "has_export_yoy": true,
       "source": "CUSTOMS_PRLST_EXPORT",
       "source_url": "https://apis.data.go.kr/1220000/prlstMmUtPrviExpAcrs/getPrlstMmUtPrviExpAcrs"
@@ -2638,12 +2668,12 @@
     {
       "date": "2026-11-01",
       "month_label": "2026년 11월",
-      "release_type": "flash_10d",
+      "release_type": "monthly_provisional",
       "item_code": "EXP06",
       "item_name": "선박",
       "rank": 6,
-      "export_usd": 1074122000,
-      "export_yoy_pct": 63.852256831359654,
+      "export_usd": 2374268000,
+      "export_yoy_pct": 37.48004477151299,
       "has_export_yoy": true,
       "source": "CUSTOMS_PRLST_EXPORT",
       "source_url": "https://apis.data.go.kr/1220000/prlstMmUtPrviExpAcrs/getPrlstMmUtPrviExpAcrs"
@@ -2651,12 +2681,12 @@
     {
       "date": "2026-11-01",
       "month_label": "2026년 11월",
-      "release_type": "flash_10d",
+      "release_type": "monthly_provisional",
       "item_code": "EXP07",
       "item_name": "자동차부품",
       "rank": 7,
-      "export_usd": 501897000,
-      "export_yoy_pct": 19.026862429357763,
+      "export_usd": 1613618000,
+      "export_yoy_pct": 9.232759443525682,
       "has_export_yoy": true,
       "source": "CUSTOMS_PRLST_EXPORT",
       "source_url": "https://apis.data.go.kr/1220000/prlstMmUtPrviExpAcrs/getPrlstMmUtPrviExpAcrs"
@@ -2664,12 +2694,12 @@
     {
       "date": "2026-11-01",
       "month_label": "2026년 11월",
-      "release_type": "flash_10d",
+      "release_type": "monthly_provisional",
       "item_code": "EXP08",
       "item_name": "컴퓨터주변기기",
       "rank": 8,
-      "export_usd": 1046054000,
-      "export_yoy_pct": 237.725475002825,
+      "export_usd": 7271983000,
+      "export_yoy_pct": 375.2535573844524,
       "has_export_yoy": true,
       "source": "CUSTOMS_PRLST_EXPORT",
       "source_url": "https://apis.data.go.kr/1220000/prlstMmUtPrviExpAcrs/getPrlstMmUtPrviExpAcrs"
@@ -2677,12 +2707,12 @@
     {
       "date": "2026-11-01",
       "month_label": "2026년 11월",
-      "release_type": "flash_10d",
+      "release_type": "monthly_provisional",
       "item_code": "EXP09",
       "item_name": "정밀기기",
       "rank": 9,
-      "export_usd": 296063000,
-      "export_yoy_pct": 20.74150503254433,
+      "export_usd": 955658000,
+      "export_yoy_pct": 3.2488572116937684,
       "has_export_yoy": true,
       "source": "CUSTOMS_PRLST_EXPORT",
       "source_url": "https://apis.data.go.kr/1220000/prlstMmUtPrviExpAcrs/getPrlstMmUtPrviExpAcrs"
@@ -2690,12 +2720,12 @@
     {
       "date": "2026-11-01",
       "month_label": "2026년 11월",
-      "release_type": "flash_10d",
+      "release_type": "monthly_provisional",
       "item_code": "EXP10",
       "item_name": "가전제품",
       "rank": 10,
-      "export_usd": 148105000,
-      "export_yoy_pct": 0.6312170462575419,
+      "export_usd": 531873000,
+      "export_yoy_pct": 7.411551114458987,
       "has_export_yoy": true,
       "source": "CUSTOMS_PRLST_EXPORT",
       "source_url": "https://apis.data.go.kr/1220000/prlstMmUtPrviExpAcrs/getPrlstMmUtPrviExpAcrs"
@@ -2965,11 +2995,11 @@
     "HS 그룹은 실제 보유 자료가 있는 월의 합계입니다. 미수집 품목을 0으로 채우지 않으며 부분 수집·과거 보유 자료는 전국 전체 집계가 아닙니다. 기타 잔차와 비교율은 표시하지 않습니다."
   ],
   "collection": {
-    "status": "partial",
-    "original_status": "partial",
-    "cycle": "2026-11-22",
-    "validated_units": 77,
-    "unavailable_units": 1,
+    "status": "complete",
+    "original_status": "complete",
+    "cycle": "2026-12-02",
+    "validated_units": 79,
+    "unavailable_units": 0,
     "no_data_units": 3,
     "no_data_details": [
       "hs:8904:2026-09",
