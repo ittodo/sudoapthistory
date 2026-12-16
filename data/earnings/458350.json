@@ -1,0 +1,121 @@
+{
+  "annual": [
+    {
+      "year": "2025",
+      "stac_yymm": "202512",
+      "revenue": 352,
+      "operating_profit": 25,
+      "net_income": 21,
+      "op_margin": 7.1022727272727275
+    },
+    {
+      "year": "2024",
+      "stac_yymm": "202412",
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null
+    }
+  ],
+  "name": "에스팀",
+  "quarterly": [
+    {
+      "period": "2026Q3",
+      "stac_yymm": "202609",
+      "fiscal_year_end": "202612",
+      "fiscal_quarter": 3,
+      "revenue": 66.53312397,
+      "operating_profit": -17.73712557,
+      "net_income": -18.42257235,
+      "op_margin": -26.659090257054107,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": -22.63590236046511,
+      "qoq_op": -1673.712557
+    },
+    {
+      "period": "2026Q2",
+      "stac_yymm": "202606",
+      "fiscal_year_end": "202612",
+      "fiscal_quarter": 2,
+      "revenue": 86,
+      "operating_profit": -1,
+      "net_income": -3,
+      "op_margin": -1.1627906976744187,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": 45.76271186440678,
+      "qoq_op": 83.33333333333334
+    },
+    {
+      "period": "2026Q1",
+      "stac_yymm": "202603",
+      "fiscal_year_end": "202612",
+      "fiscal_quarter": 1,
+      "revenue": 59,
+      "operating_profit": -6,
+      "net_income": -5,
+      "op_margin": -10.16949152542373,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": -35.16483516483517,
+      "qoq_op": -185.71428571428572
+    },
+    {
+      "period": "2025Q4",
+      "stac_yymm": "202512",
+      "fiscal_year_end": "202512",
+      "fiscal_quarter": 4,
+      "revenue": 91,
+      "operating_profit": 7,
+      "net_income": 7,
+      "op_margin": 7.6923076923076925,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2025Q3",
+      "stac_yymm": "202509",
+      "fiscal_year_end": "202512",
+      "fiscal_quarter": 3,
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2024.12 (회계기간 미확인)",
+      "stac_yymm": "202412",
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    }
+  ],
+  "ratios": {
+    "eps": -95,
+    "bps": 3342,
+    "debt_ratio": 32.78
+  },
+  "ticker": "458350",
+  "warnings": [
+    {
+      "ticker": "458350",
+      "reason": "ambiguous_fiscal_period",
+      "periods": [
+        "202412",
+        "202509"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "annual": [
+    {
+      "year": "2024",
+      "stac_yymm": "202412",
+      "revenue": 1949,
+      "operating_profit": 31,
+      "net_income": 64,
+      "op_margin": 1.5905592611595691
+    },
+    {
+      "year": "2023",
+      "stac_yymm": "202312",
+      "revenue": 1688,
+      "operating_profit": -41,
+      "net_income": 9,
+      "op_margin": -2.4289099526066353
+    },
+    {
+      "year": "2022",
+      "stac_yymm": "202212",
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null
+    }
+  ],
+  "name": "유니드비티플러스",
+  "quarterly": [
+    {
+      "period": "2026Q3",
+      "stac_yymm": "202609",
+      "fiscal_year_end": "202612",
+      "fiscal_quarter": 3,
+      "revenue": 321.36431757,
+      "operating_profit": -60.56019265,
+      "net_income": -55.54195943,
+      "op_margin": -18.844715899987467,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2024Q4",
+      "stac_yymm": "202412",
+      "fiscal_year_end": "202412",
+      "fiscal_quarter": 4,
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2023Q4",
+      "stac_yymm": "202312",
+      "fiscal_year_end": "202312",
+      "fiscal_quarter": 4,
+      "revenue": 424,
+      "operating_profit": -5,
+      "net_income": -4,
+      "op_margin": -1.179245283018868,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2023Q3",
+      "stac_yymm": "202309",
+      "fiscal_year_end": "202312",
+      "fiscal_quarter": 3,
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2022.12 (회계기간 미확인)",
+      "stac_yymm": "202212",
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    }
+  ],
+  "ratios": {
+    "period": "2026Q3",
+    "basis": "ytd",
+    "roe": -4.57090600129315,
+    "eps": -375,
+    "bps": 19930.525796440477,
+    "bps_shares_as_of": "2026-09-30",
+    "debt_ratio": 19.098925788869987,
+    "op_margin": -5.155234634336502,
+    "net_margin": -3.3698339979828478
+  },
+  "ticker": "446070",
+  "warnings": [
+    {
+      "ticker": "446070",
+      "reason": "ambiguous_fiscal_period",
+      "periods": [
+        "202212",
+        "202309",
+        "202412"
+      ]
+    }
+  ]
+}

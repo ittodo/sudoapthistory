@@ -1,0 +1,184 @@
+{
+  "annual": [
+    {
+      "year": "2024",
+      "stac_yymm": "202412",
+      "revenue": 236,
+      "operating_profit": 10,
+      "net_income": 10,
+      "op_margin": 4.23728813559322
+    },
+    {
+      "year": "2023",
+      "stac_yymm": "202312",
+      "revenue": 188,
+      "operating_profit": 8,
+      "net_income": -12,
+      "op_margin": 4.25531914893617
+    },
+    {
+      "year": "2022",
+      "stac_yymm": "202212",
+      "revenue": 106,
+      "operating_profit": -25,
+      "net_income": -19,
+      "op_margin": -23.58490566037736
+    },
+    {
+      "year": "2021",
+      "stac_yymm": "202112",
+      "revenue": 94,
+      "operating_profit": 9,
+      "net_income": 2,
+      "op_margin": 9.574468085106384
+    },
+    {
+      "year": "2020",
+      "stac_yymm": "202012",
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null
+    }
+  ],
+  "name": "닷밀",
+  "quarterly": [
+    {
+      "period": "2026Q3",
+      "stac_yymm": "202609",
+      "fiscal_year_end": "202612",
+      "fiscal_quarter": 3,
+      "revenue": 58.09566999,
+      "operating_profit": -32.23129632,
+      "net_income": -29.66116767,
+      "op_margin": -55.47968777285462,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2024Q4",
+      "stac_yymm": "202412",
+      "fiscal_year_end": "202412",
+      "fiscal_quarter": 4,
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2024Q2",
+      "stac_yymm": "202406",
+      "fiscal_year_end": "202412",
+      "fiscal_quarter": 2,
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2023Q4",
+      "stac_yymm": "202312",
+      "fiscal_year_end": "202312",
+      "fiscal_quarter": 4,
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2023Q2",
+      "stac_yymm": "202306",
+      "fiscal_year_end": "202312",
+      "fiscal_quarter": 2,
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2022Q4",
+      "stac_yymm": "202212",
+      "fiscal_year_end": "202212",
+      "fiscal_quarter": 4,
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2021Q4",
+      "stac_yymm": "202112",
+      "fiscal_year_end": "202112",
+      "fiscal_quarter": 4,
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2020.12 (회계기간 미확인)",
+      "stac_yymm": "202012",
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    }
+  ],
+  "ratios": {
+    "period": "2026Q3",
+    "basis": "ytd",
+    "roe": -17.41970171808689,
+    "eps": -332,
+    "bps": 1531.223650173592,
+    "bps_shares_as_of": "2026-09-30",
+    "debt_ratio": 88.85994428912782,
+    "op_margin": -37.78367929662944,
+    "net_margin": -35.863615768423
+  },
+  "ticker": "464580",
+  "warnings": [
+    {
+      "ticker": "464580",
+      "reason": "ambiguous_fiscal_period",
+      "periods": [
+        "202012",
+        "202112",
+        "202212",
+        "202306",
+        "202312",
+        "202406",
+        "202412"
+      ]
+    }
+  ]
+}

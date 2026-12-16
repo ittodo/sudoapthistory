@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>월간 시장 동향 — 서울·경기 아파트</title>
+<meta name="description" content="서울·경기 아파트 월간 거래량과 가격 추이. 구별 비교 분석.">
+<link rel="canonical" href="https://nodostream.com/market/">
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="/js/market-mortgage.js?v=20261002-mortgage1"></script>
+<script src="/js/market-charts.js?v=20261002-mortgage1"></script>
+<script src="/js/market-rental-model.js?v=20261006-summary2"></script>
+<style>
+:root {       --dn: #3b82f6; --accent: #3b82f6; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); font-size: 13px; }
+.fi { background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 5px 8px; font-size: 12px; }
+.fi:focus { outline: none; border-color: var(--accent); }
+.tab-btn { padding: 6px 16px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 500; transition: all .15s; }
+.tab-btn:hover { border-color: var(--muted); color: var(--text); }
+.tab-btn.active { background: var(--accent); border-color: var(--accent); color: var(--text); }
+.stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; text-align: center; flex: 1; min-width: 140px; }
+.stat-card .label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.stat-card .value { font-size: 22px; font-weight: 700; margin-top: 2px; }
+.stat-card .sub { font-size: 11px; margin-top: 2px; }
+table { width: 100%; border-collapse: collapse; }
+thead th { position: sticky; top: 0; background: var(--surface); padding: 8px 6px; font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; user-select: none; white-space: nowrap; border-bottom: 1px solid var(--border); z-index: 2; }
+thead th:hover { color: var(--text); }
+tbody td { padding: 6px; border-bottom: 1px solid var(--card); white-space: nowrap; font-size: 12px; }
+tbody tr { transition: background .1s; cursor: pointer; }
+tbody tr:hover { background: rgba(59,130,246,.08); }
+.up { color: var(--up); }
+.dn { color: var(--dn); }
+.sort-arrow { font-size: 9px; margin-left: 2px; }
+#loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg); z-index: 999; gap: 12px; }
+.sp { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.sa { font-size: 10px; opacity: .6; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--text); transition: all .15s; }
+.chip:hover { border-color: var(--muted); }
+.chip.selected { background: var(--accent); border-color: var(--accent); color: var(--text); }
+.chip .x { font-size: 13px; line-height: 1; margin-left: 2px; }
+.gu-dropdown { position: relative; display: inline-block; }
+.gu-dropdown-menu { display: none; position: absolute; top: 100%; left: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px; z-index: 50; max-height: 360px; overflow-y: auto; width: 280px; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+.gu-dropdown-menu.open { display: block; }
+.gu-dropdown-menu::-webkit-scrollbar { width: 5px; }
+.gu-dropdown-menu::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+.gu-item { padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; display: flex; align-items: center; gap: 6px; }
+.gu-item:hover { background: rgba(59,130,246,.1); }
+.gu-item.selected { color: var(--accent); font-weight: 600; }
+.gu-item .check { width: 14px; text-align: center; font-size: 11px; }
+.gu-group-label { font-size: 10px; color: var(--muted); padding: 6px 8px 2px; font-weight: 600; text-transform: uppercase; }
+.footer-disclaimer { text-align: center; padding: 12px; font-size: 11px; color: var(--border); border-top: 1px solid var(--border); margin-top: 16px; }
+.chart-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 12px; position: relative; }
+.chart-wrap.price { height: 340px; }
+.chart-wrap.volume { height: 260px; }
+.chart-wrap h3 { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+</style>
+<script src="/js/site-theme.js"></script>
+<link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/responsive.css">
+<script src="/js/apartment-links.js"></script>
+<script src="/js/apartment-search.js?v=20260920-search1"></script>
+<script defer src="/js/site-shell.js"></script>
+<script defer src="/js/page-analytics.js"></script></head>
+<body>
+
+<div id="loading"><div class="sp"></div><div class="sa">데이터 로딩 중...</div></div>
+
+<div style="max-width:1200px;margin:0 auto;padding:12px 16px;">
+
+<!-- Header -->
+<div class="site-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+  <div>
+    <h1 style="font-size:18px;font-weight:700;">월간 시장 동향</h1>
+    <div class="sa" id="updatedAt"></div>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    <a href="../" class="tab-btn" style="text-decoration:none;font-size:11px;">아파트 스크리너</a>
+    <a href="../map/" class="pg-btn tab-btn" style="text-decoration:none;color:var(--accent);">지도</a>
+      <a href="../compare/" class="tab-btn" style="text-decoration:none;font-size:11px;">지역 비교</a>
+    <a href="../stats/" class="tab-btn" style="text-decoration:none;font-size:11px;">가격대 통계</a>
+    <a href="../div/" class="tab-btn" style="text-decoration:none;font-size:11px;">배당·소각</a>
+    <a href="../trades/" class="tab-btn" style="text-decoration:none;font-size:11px;">실거래가</a>
+  </div>
+</div>
+
+<!-- Filters -->
+<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
+  <!-- Region -->
+  <div style="display:flex;gap:4px;">
+    <button class="tab-btn active" data-region="all" onclick="setRegion('all')">전체</button>
+    <button class="tab-btn" data-region="seoul" onclick="setRegion('seoul')">서울</button>
+    <button class="tab-btn" data-region="gyeonggi" onclick="setRegion('gyeonggi')">경기</button>
+    <button class="tab-btn" data-region="incheon" onclick="setRegion('incheon')">인천</button>
+  </div>
+
+  <!-- Gu Selector -->
+  <div class="gu-dropdown">
+    <button class="tab-btn" id="guBtn" onclick="toggleGuMenu()">구/시 선택</button>
+    <div class="gu-dropdown-menu" id="guMenu"></div>
+  </div>
+
+  <!-- Selected chips -->
+  <div id="guChips" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
+
+  <div style="flex:1;"></div>
+
+  <!-- Period -->
+  <div style="display:flex;gap:4px;align-items:center;">
+    <span style="font-size:11px;color:var(--muted);">기간</span>
+    <select class="fi" id="fromYear" style="width:80px;" onchange="updateCharts()"></select>
+    <span style="color:var(--muted);">~</span>
+    <select class="fi" id="toYear" style="width:80px;" onchange="updateCharts()"></select>
+  </div>
+</div>
+
+<!-- Price Tier Mode -->
+<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
+  <span style="font-size:11px;color:var(--muted);">가격 기준</span>
+  <div style="display:flex;gap:4px;">
+    <button class="tab-btn active" data-price-mode="total" onclick="setPriceMetricMode('total')">총액</button>
+    <button class="tab-btn" data-price-mode="pyeong" onclick="setPriceMetricMode('pyeong')">평당가</button>
+  </div>
+  <span style="font-size:11px;color:var(--muted);">가격대</span>
+  <div style="display:flex;gap:4px;">
+    <button class="tab-btn active" data-tier-mode="off" onclick="setTierMode('off')">기본</button>
+    <button class="tab-btn" data-tier-mode="simple" onclick="setTierMode('simple')">3단계</button>
+    <button class="tab-btn" data-tier-mode="detail" onclick="setTierMode('detail')">5단계</button>
+  </div>
+  <span style="font-size:11px;color:var(--muted);">거래가격 기준 · 거래량은 누적 막대</span>
+</div>
+
+<!-- Month Navigator + Stats -->
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
+  <div style="display:flex;align-items:center;gap:6px;">
+    <button class="tab-btn" onclick="moveMonth(-1)" style="padding:4px 10px;font-size:14px;" title="이전 월">&larr;</button>
+    <select class="fi" id="refMonthSel" style="width:105px;font-weight:700;text-align:center;" onchange="onRefMonthChange()" title="기준월"></select>
+    <button class="tab-btn" onclick="moveMonth(1)" style="padding:4px 10px;font-size:14px;" title="다음 월">&rarr;</button>
+  </div>
+  <div id="stats" style="display:flex;gap:8px;flex:1;flex-wrap:wrap;"></div>
+</div>
+
+<!-- Price Chart -->
+<div class="chart-wrap price">
+  <h3 id="priceChartTitle">가격 추이 (거래건수 가중평균, 억원)</h3>
+  <canvas id="priceChart"></canvas>
+</div>
+
+<!-- Volume Chart -->
+<div class="chart-wrap volume">
+  <h3 id="volumeChartTitle">월간 거래건수</h3>
+  <canvas id="volumeChart"></canvas>
+</div>
+
+<!-- Amount Chart -->
+<div class="chart-wrap volume">
+  <h3 id="amountChartTitle">월간 거래금액</h3>
+  <canvas id="amountChart"></canvas>
+</div>
+
+<!-- Gu Comparison Table -->
+<div style="margin-top:4px;">
+  <h3 style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px;">구별 비교</h3>
+  <div style="max-height:500px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;">
+  <table>
+    <thead>
+      <tr>
+        <th onclick="sortTable('name')">구/시 <span class="sort-arrow" id="st-name"></span></th>
+        <th onclick="sortTable('region')">지역 <span class="sort-arrow" id="st-region"></span></th>
+        <th onclick="sortTable('lastC')" style="text-align:right">최근월 거래 <span class="sort-arrow" id="st-lastC"></span></th>
+        <th onclick="sortTable('momC')" style="text-align:right">전월비(건) <span class="sort-arrow" id="st-momC"></span></th>
+        <th onclick="sortTable('avg3C')" style="text-align:right">3개월 평균 <span class="sort-arrow" id="st-avg3C"></span></th>
+        <th onclick="sortTable('lastP')" style="text-align:right"><span id="guPriceHead">최근월 평균가</span> <span class="sort-arrow" id="st-lastP"></span></th>
+        <th onclick="sortTable('lastMedian')" style="text-align:right"><span id="guMedianHead">중위가</span> <span class="sort-arrow" id="st-lastMedian"></span></th>
+        <th onclick="sortTable('momP')" style="text-align:right"><span id="guMomPriceHead">전월비(가격)</span> <span class="sort-arrow" id="st-momP"></span></th>
+        <th onclick="sortTable('yoyC')" style="text-align:right">전년동월비(건) <span class="sort-arrow" id="st-yoyC"></span></th>
+      </tr>
+    </thead>
+    <tbody id="guBody"></tbody>
+  </table>
+  </div>
+</div>
+
+<!-- Trade History Section -->
+<div style="margin-top:20px;" id="tradesSection">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+    <h3 style="font-size:13px;font-weight:600;color:var(--muted);">
+      월별 거래 내역
+      <span id="tradesMonthBadge" style="margin-left:6px;font-size:12px;color:var(--text);font-weight:700;"></span>
+    </h3>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <select class="fi" id="txMonthSel" style="width:110px;" onchange="onTxMonthChange()"></select>
+      <span id="tradesCnt" style="font-size:11px;color:var(--muted);"></span>
+    </div>
+  </div>
+  <div style="border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+    <div style="overflow-x:auto;max-height:520px;overflow-y:auto;" id="tradesScrollBox">
+      <table id="tradesTable" style="position:relative;">
+        <thead>
+          <tr>
+            <th style="text-align:left;min-width:70px;">구/시</th>
+            <th style="text-align:left;min-width:130px;">단지명</th>
+            <th style="text-align:right;min-width:65px;">면적(㎡)</th>
+            <th style="text-align:right;min-width:45px;">층</th>
+            <th style="text-align:right;min-width:110px;">가격</th>
+            <th style="text-align:right;min-width:95px;">평당가</th>
+            <th style="text-align:right;min-width:85px;">거래일</th>
+          </tr>
+        </thead>
+        <tbody id="tradesBody"></tbody>
+      </table>
+    </div>
+    <div id="tradesLoader" style="display:none;text-align:center;padding:16px;">
+      <div class="sp" style="margin:0 auto;width:22px;height:22px;border-width:2px;"></div>
+    </div>
+    <div id="tradesEmpty" style="display:none;text-align:center;padding:28px;color:var(--muted);font-size:12px;">
+      거래 내역이 없거나 데이터 파일이 준비되지 않았습니다.
+    </div>
+    <div id="tradesEnd" style="display:none;text-align:center;padding:12px;font-size:11px;color:var(--muted);">
+      — 더 이상 거래 내역이 없습니다 —
+    </div>
+  </div>
+  <!-- Infinite scroll sentinel -->
+  <div id="tradesSentinel" style="height:1px;margin-top:-1px;"></div>
+</div>
+
+<div class="footer-disclaimer">
+  국토교통부 실거래가 데이터 기반 · 투자 판단의 책임은 본인에게 있습니다 · <a href="../">아파트 스크리너</a>
+</div>
+
+</div>
+
+<script>window.APT_ASSET_VERSION='20260614-pyeong-chart';</script>
+<script>
+let MKT = null;
+let region = 'all';
+let selectedGus = [];
+let tierMode = 'off';
+let priceMetricMode = (() => { try { return localStorage.getItem('aptPriceMetricMode') || 'total'; } catch(e) { return 'total'; } })();
+let tSortKey = 'lastC', tSortAsc = false;
+let refSlot = -1; // 기준월 슬롯 (자동 설정)
+let refMonthExplicit = false;
+
+const GU_COLORS = ['#3b82f6','var(--up)','#10b981','#f59e0b','#8b5cf6'];
+const TIER_COLORS = ['#22c55e','#3b82f6','#f59e0b','var(--up)','#a855f7'];
+
+async function init() {
+  if(window.NodoRentalInitial)return;
+  try {
+    const version = (typeof window !== 'undefined' && window.APT_ASSET_VERSION) || '20260603-numberfix';
+    const res = await fetch('../data/market.json?v=' + encodeURIComponent(version));
+    MKT = await res.json();
+  } catch(e) {
+    console.error(e);
+    document.getElementById('loading').style.display = 'none';
+    return;
+  }
+
+  document.getElementById('updatedAt').textContent = `실거래가 기준 · ${MKT.meta.updated}`;
+
+  // Period selects
+  const startYear = MKT.meta.startYear;
+  const endYear = startYear + Math.floor((MKT.meta.months - 1) / 12);
+  const fromSel = document.getElementById('fromYear');
+  const toSel = document.getElementById('toYear');
+  for (let y = startYear; y <= endYear; y++) {
+    fromSel.innerHTML += `<option value="${y}" ${y === endYear - 4 ? 'selected' : ''}>${y}</option>`;
+    toSel.innerHTML += `<option value="${y}" ${y === endYear ? 'selected' : ''}>${y}</option>`;
+  }
+
+  // 기준월 초기화: 마지막 "충분한" 데이터가 있는 월
+  initRefSlot();
+  buildRefMonthSelect();
+
+  buildGuMenu();
+  parseHash();
+  syncPriceMetricButtons();
+  syncRefMonthSelect();
+  updateAll();
+  document.getElementById('loading').style.display = 'none';
+
+  // 거래 내역 초기화
+  initTrades();
+
+  // AdSense: 콘텐츠 로드 완료 후 광고 스크립트 삽입
+  setTimeout(function(){
+    var s=document.createElement('script');
+    s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4171612672605986';
+    s.async=true;
+    s.crossOrigin='anonymous';
+    document.head.appendChild(s);
+  }, 1000);
+}
+
+function initRefSlot() {
+  const allC = MKT.all.c;
+  // 마지막 데이터 슬롯 찾기
+  let last = findLastDataSlot(allC);
+  if (last < 0) { refSlot = 0; return; }
+  refSlot = last;
+}
+
+function slotLabel(slot) {
+  const y = MKT.meta.startYear + Math.floor(slot / 12);
+  const m = (slot % 12) + 1;
+  return `${y}.${String(m).padStart(2, '0')}`;
+}
+
+function moveMonth(delta) {
+  const allC = MKT.all.c;
+  let next = refSlot + delta;
+  // 데이터가 있는 월로만 이동
+  while (next >= 0 && next < MKT.meta.months && allC[next] === 0) {
+    next += delta;
+  }
+  if (next >= 0 && next < MKT.meta.months && allC[next] > 0) {
+    refSlot = next;
+    refMonthExplicit = true;
+    syncRefMonthSelect();
+    updateAll();
+    saveHash();
+  }
+}
+
+function buildRefMonthSelect() {
+  const sel = document.getElementById('refMonthSel');
+  if (!sel) return;
+  const allC = MKT.all.c;
+  const months = [];
+  for (let s = MKT.meta.months - 1; s >= 0; s--) {
+    if (allC[s] > 0) months.push(s);
+  }
+  sel.innerHTML = months.map(s => `<option value="${s}">${slotLabel(s)}</option>`).join('');
+}
+
+function syncRefMonthSelect() {
+  const sel = document.getElementById('refMonthSel');
+  if (sel && refSlot >= 0) sel.value = String(refSlot);
+}
+
+function onRefMonthChange() {
+  const sel = document.getElementById('refMonthSel');
+  if (!sel) return;
+  const slot = parseInt(sel.value, 10);
+  if (Number.isNaN(slot) || slot < 0 || slot >= MKT.meta.months) return;
+  refSlot = slot;
+  refMonthExplicit = true;
+  updateAll();
+  saveHash();
+}
+
+// ---- Region ----
+function setRegion(r) {
+  region = r;
+  document.querySelectorAll('[data-region]').forEach(b => b.classList.toggle('active', b.dataset.region === r));
+  selectedGus = [];
+  buildGuMenu();
+  renderChips();
+  updateAll();
+  saveHash();
+  // 지역 바뀌면 거래 내역 재로드 (필터 변경)
+  if (typeof resetTrades === 'function' && txState.month) resetTrades(txState.month);
+}
+
+// ---- Gu Selector ----
+function buildGuMenu() {
+  const menu = document.getElementById('guMenu');
+  const gus = Object.keys(MKT.gu).sort();
+
+  // Group by region
+  const seoul = gus.filter(g => MKT.gu[g].r === 1);
+  const gg = gus.filter(g => MKT.gu[g].r === 0);
+  const ic = gus.filter(g => MKT.gu[g].r === 2);
+
+  let html = '<input type="text" class="fi" id="guSearch" placeholder="검색..." style="width:100%;margin-bottom:6px;" oninput="filterGuMenu()">';
+
+  const showSeoul = region !== 'gyeonggi' && region !== 'incheon';
+  const showGG = region !== 'seoul' && region !== 'incheon';
+  const showIC = region !== 'seoul' && region !== 'gyeonggi';
+
+  if (showSeoul && seoul.length) {
+    html += '<div class="gu-group-label">서울</div>';
+    for (const g of seoul) {
+      const sel = selectedGus.includes(g) ? ' selected' : '';
+      html += `<div class="gu-item${sel}" data-gu="${g}" onclick="toggleGu('${g}')"><span class="check">${sel ? '✓' : ''}</span>${g}</div>`;
+    }
+  }
+  if (showGG && gg.length) {
+    html += '<div class="gu-group-label">경기</div>';
+    for (const g of gg) {
+      const sel = selectedGus.includes(g) ? ' selected' : '';
+      html += `<div class="gu-item${sel}" data-gu="${g}" onclick="toggleGu('${g}')"><span class="check">${sel ? '✓' : ''}</span>${g}</div>`;
+    }
+  }
+  if (showIC && ic.length) {
+    html += '<div class="gu-group-label">인천</div>';
+    for (const g of ic) {
+      const sel = selectedGus.includes(g) ? ' selected' : '';
+      html += `<div class="gu-item${sel}" data-gu="${g}" onclick="toggleGu('${g}')"><span class="check">${sel ? '✓' : ''}</span>${g}</div>`;
+    }
+  }
+  menu.innerHTML = html;
+}
+
+function toggleGuMenu() {
+  const menu = document.getElementById('guMenu');
+  menu.classList.toggle('open');
+}
+
+function filterGuMenu() {
+  const q = (document.getElementById('guSearch')?.value || '').toLowerCase();
+  document.querySelectorAll('.gu-item').forEach(el => {
+    el.style.display = el.dataset.gu.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+function toggleGu(g) {
+  const idx = selectedGus.indexOf(g);
+  if (idx >= 0) {
+    selectedGus.splice(idx, 1);
+  } else {
+    if (selectedGus.length >= 5) return; // max 5
+    selectedGus.push(g);
+  }
+  buildGuMenu();
+  renderChips();
+  updateAll();
+  saveHash();
+}
+
+function removeGu(g) {
+  selectedGus = selectedGus.filter(x => x !== g);
+  buildGuMenu();
+  renderChips();
+  updateAll();
+  saveHash();
+}
+
+function setTierMode(mode) {
+  tierMode = mode;
+  document.querySelectorAll('[data-tier-mode]').forEach(b => b.classList.toggle('active', b.dataset.tierMode === mode));
+  updateCharts();
+  saveHash();
+}
+
+function renderChips() {
+  const div = document.getElementById('guChips');
+  div.innerHTML = selectedGus.map((g, i) =>
+    `<span class="chip selected" style="background:${GU_COLORS[i]};border-color:${GU_COLORS[i]}" onclick="removeGu('${g}')">${g} <span class="x">&times;</span></span>`
+  ).join('');
+}
+
+// Close dropdown on outside click
+document.addEventListener('click', e => {
+  const dd = document.querySelector('.gu-dropdown');
+  if (dd && !dd.contains(e.target)) {
+    document.getElementById('guMenu').classList.remove('open');
+  }
+});
+
+// ---- Data helpers ----
+function getSlotRange() {
+  const fromY = parseInt(document.getElementById('fromYear').value);
+  const toY = parseInt(document.getElementById('toYear').value);
+  const start = (fromY - MKT.meta.startYear) * 12;
+  const end = (toY - MKT.meta.startYear + 1) * 12;
+  return [Math.max(0, start), Math.min(MKT.meta.months, end)];
+}
+
+function makeLabels(from, to) {
+  const labels = [];
+  const startYear = MKT.meta.startYear;
+  for (let s = from; s < to; s++) {
+    const y = startYear + Math.floor(s / 12);
+    const m = (s % 12) + 1;
+    labels.push(`${y}.${String(m).padStart(2, '0')}`);
+  }
+  return labels;
+}
+
+function findLastDataSlot(cArr) {
+  for (let i = cArr.length - 1; i >= 0; i--) {
+    if (cArr[i] > 0) return i;
+  }
+  return -1;
+}
+
+// ---- Stats ----
+function fmtChg(v) {
+  if (v === null) return '<span style="color:var(--muted)">-</span>';
+  const cls = v > 0 ? 'up' : v < 0 ? 'dn' : '';
+  const sign = v > 0 ? '+' : '';
+  return `<span class="${cls}">${sign}${v.toFixed(1)}%</span>`;
+}
+
+function areaToPyeong(area) {
+  return area && area > 0 ? area / 3.3058 : null;
+}
+
+function priceManToPyeongMan(price, area) {
+  const py = areaToPyeong(area);
+  return price && py ? price / py : null;
+}
+
+function metricArray(data, baseKey) {
+  if (priceMetricMode !== 'pyeong') return data?.[baseKey] || [];
+  if (baseKey === 'p') return Array.isArray(data?.pp) ? data.pp : [];
+  if (baseKey === 'median') return Array.isArray(data?.ppMedian) ? data.ppMedian : [];
+  if (baseKey === 'high') return Array.isArray(data?.ppHigh) ? data.ppHigh : [];
+  if (baseKey === 'low') return Array.isArray(data?.ppLow) ? data.ppLow : [];
+  return data?.[baseKey] || [];
+}
+
+function metricValue(data, baseKey, slot) {
+  const arr = metricArray(data, baseKey);
+  return (arr && arr[slot]) || 0;
+}
+
+function fmtMetricPrice(v) {
+  if (!v || v <= 0) return '-';
+  return priceMetricMode === 'pyeong'
+    ? Math.round(v).toLocaleString() + '만/평'
+    : v.toFixed(2) + '억';
+}
+
+function metricAxisSuffix() {
+  return priceMetricMode === 'pyeong' ? '만/평' : '억';
+}
+
+function syncPriceMetricButtons() {
+  document.querySelectorAll('[data-price-mode]').forEach(b => b.classList.toggle('active', b.dataset.priceMode === priceMetricMode));
+  const avg = priceMetricMode === 'pyeong' ? '최근월 평균 평당가' : '최근월 평균가';
+  const med = priceMetricMode === 'pyeong' ? '중위 평당가' : '중위가';
+  const mom = priceMetricMode === 'pyeong' ? '전월비(평당가)' : '전월비(가격)';
+  const h1 = document.getElementById('guPriceHead'); if (h1) h1.textContent = avg;
+  const h2 = document.getElementById('guMedianHead'); if (h2) h2.textContent = med;
+  const h3 = document.getElementById('guMomPriceHead'); if (h3) h3.textContent = mom;
+}
+
+function setPriceMetricMode(mode) {
+  if (mode !== 'total' && mode !== 'pyeong') return;
+  priceMetricMode = mode;
+  try { localStorage.setItem('aptPriceMetricMode', mode); } catch(e) {}
+  syncPriceMetricButtons();
+  updateAll();
+  saveHash();
+}
+
+function calcGuStats(gd, s) {
+  const curC = gd.c[s] || 0;
+  const curP = metricValue(gd, 'p', s);
+  const prevC = s > 0 ? (gd.c[s - 1] || 0) : 0;
+  const prevP = s > 0 ? metricValue(gd, 'p', s - 1) : 0;
+  const yoySlot = s - 12;
+  const yoyC = yoySlot >= 0 && gd.c[yoySlot] > 0
+    ? ((curC - gd.c[yoySlot]) / gd.c[yoySlot] * 100) : null;
+  return { curC, curP, prevC, prevP, yoyC };
+}
+
+function updateStats() {
+  const s = refSlot;
+  syncRefMonthSelect();
+
+  if (s < 0) {
+    document.getElementById('stats').innerHTML = '';
+    return;
+  }
+
+  // 구 선택 시 → 미니 비교 테이블
+  const curLabel = slotLabel(s);
+  const prevLabel = s > 0 ? slotLabel(s - 1) : '';
+
+  if (selectedGus.length > 0) {
+    const th = 'padding:6px 8px;text-align:right;color:var(--muted);font-size:10px;';
+    let html = '<table style="width:100%;border-collapse:collapse;font-size:12px;background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden;">';
+    html += '<thead><tr style="border-bottom:1px solid var(--border);">';
+    html += `<th style="padding:6px 8px;text-align:left;color:var(--muted);font-size:10px;">구/시</th>`;
+    html += `<th style="${th}">거래(${curLabel})</th>`;
+    html += `<th style="${th}">거래(${prevLabel})</th>`;
+    html += `<th style="${th}">${priceMetricMode==='pyeong'?'평당가':'평균가'}(${curLabel})</th>`;
+    html += `<th style="${th}">${priceMetricMode==='pyeong'?'평당가':'평균가'}(${prevLabel})</th>`;
+    html += `<th style="${th}">전년동월비(건)</th>`;
+    html += '</tr></thead><tbody>';
+
+    for (let i = 0; i < selectedGus.length; i++) {
+      const g = selectedGus[i];
+      const gd = MKT.gu[g];
+      if (!gd) continue;
+      const st = calcGuStats(gd, s);
+      const color = GU_COLORS[i];
+      html += `<tr style="border-bottom:1px solid var(--border);">
+        <td style="padding:5px 8px;font-weight:600;"><span style="color:${color};margin-right:4px;">●</span>${g}</td>
+        <td style="padding:5px 8px;text-align:right;font-weight:600;">${st.curC.toLocaleString()}</td>
+        <td style="padding:5px 8px;text-align:right;color:var(--muted);">${st.prevC.toLocaleString()}</td>
+        <td style="padding:5px 8px;text-align:right;font-weight:600;">${fmtMetricPrice(st.curP)}</td>
+        <td style="padding:5px 8px;text-align:right;color:var(--muted);">${st.prevP ? fmtMetricPrice(st.prevP) : '-'}</td>
+        <td style="padding:5px 8px;text-align:right;">${fmtChg(st.yoyC)}</td>
+      </tr>`;
+    }
+    html += '</tbody></table>';
+    document.getElementById('stats').innerHTML = html;
+    return;
+  }
+
+  // 구 미선택 → 지역 집계 stat-card
+  const data = getMainData();
+  if (!data.c[s]) {
+    document.getElementById('stats').innerHTML = '';
+    return;
+  }
+  const st = calcGuStats(data, s);
+
+  const curMedian = metricValue(data, 'median', s);
+  const prevMedian = s > 0 ? metricValue(data, 'median', s - 1) : 0;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat-card">
+      <div class="label">거래건수</div>
+      <div class="value">${st.curC.toLocaleString()}</div>
+      <div class="sub">전월(${prevLabel}) ${st.prevC.toLocaleString()}건 · 전년동월 ${fmtChg(st.yoyC)}</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">${priceMetricMode==='pyeong'?'평균 평당가':'평균가'}</div>
+      <div class="value">${st.curP ? (priceMetricMode==='pyeong'?Math.round(st.curP).toLocaleString():st.curP.toFixed(2)) : '-'}<span style="font-size:13px;color:var(--muted)">${st.curP ? (priceMetricMode==='pyeong'?'만/평':'억') : ''}</span></div>
+      <div class="sub">전월(${prevLabel}) ${st.prevP ? fmtMetricPrice(st.prevP) : '-'}</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">${priceMetricMode==='pyeong'?'중위 평당가':'중위가'}</div>
+      <div class="value">${curMedian > 0 ? (priceMetricMode==='pyeong'?Math.round(curMedian).toLocaleString():curMedian.toFixed(2)) : '-'}<span style="font-size:13px;color:var(--muted)">${curMedian > 0 ? (priceMetricMode==='pyeong'?'만/평':'억') : ''}</span></div>
+      <div class="sub">${prevMedian > 0 ? '전월 ' + fmtMetricPrice(prevMedian) : ''}</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">3개월 평균 거래</div>
+      <div class="value">${Math.round((st.curC + (data.c[s-1]||0) + (data.c[s-2]||0)) / 3).toLocaleString()}</div>
+    </div>
+  `;
+}
+
+function getMainData() {
+  if (selectedGus.length === 0) {
+    return MKT[region] || MKT.all;
+  }
+  // Aggregate selected gus
+  const n = MKT.meta.months;
+  const sum_pc = new Float64Array(n);
+  const sum_ppc = new Float64Array(n);
+  const sum_c = new Int32Array(n);
+  const sum_v = new Float64Array(n);
+  for (const g of selectedGus) {
+    const gd = MKT.gu[g];
+    if (!gd) continue;
+    for (let i = 0; i < n; i++) {
+      if (gd.c[i] > 0) {
+        sum_pc[i] += gd.p[i] * gd.c[i];
+        if (gd.pp && gd.pp[i] > 0) sum_ppc[i] += gd.pp[i] * gd.c[i];
+        sum_c[i] += gd.c[i];
+      }
+      if (gd.vol && gd.vol[i] > 0) sum_v[i] += gd.vol[i];
+    }
+  }
+  const p = Array.from({length: n}, (_, i) => sum_c[i] > 0 ? Math.round(sum_pc[i] / sum_c[i] * 100) / 100 : 0);
+  const pp = Array.from({length: n}, (_, i) => sum_c[i] > 0 ? Math.round(sum_ppc[i] / sum_c[i]) : 0);
+  return { p, pp, c: Array.from(sum_c), v: Array.from(sum_v) };
+}
+
+function getTierDefs() {
+  return MKT.meta.priceTiers || [
+    { id: 'le6', label: '6억 이하' },
+    { id: 'gt6_12', label: '6억~12억' },
+    { id: 'gt12_15', label: '12억~15억' },
+    { id: 'gt15_24', label: '15억~24억' },
+    { id: 'gt24', label: '24억 초과' },
+  ];
+}
+
+function getTierGroups() {
+  if (tierMode === 'simple') {
+    return [
+      { id: 'le6', label: '6억 이하', ids: ['le6'] },
+      { id: 'gt6_12', label: '6억~12억', ids: ['gt6_12'] },
+      { id: 'gt12', label: '12억 초과', ids: ['gt12_15','gt15_24','gt24'] },
+    ];
+  }
+  return getTierDefs().map(t => ({ id: t.id, label: t.label, ids: [t.id] }));
+}
+
+function getTierSource() {
+  if (selectedGus.length === 0) return MKT[region] || MKT.all;
+
+  const n = MKT.meta.months;
+  const tierIds = getTierDefs().map(t => t.id);
+  const work = {};
+  for (const id of tierIds) {
+    work[id] = {
+      sumP: new Float64Array(n),
+      sumPP: new Float64Array(n),
+      c: new Int32Array(n),
+      v: new Float64Array(n),
+    };
+  }
+
+  for (const g of selectedGus) {
+    const gd = MKT.gu[g];
+    if (!gd || !gd.tiers) continue;
+    for (const id of tierIds) {
+      const td = gd.tiers[id];
+      if (!td) continue;
+      for (let i = 0; i < n; i++) {
+        const cnt = td.c[i] || 0;
+        if (cnt > 0) {
+          work[id].sumP[i] += (td.p[i] || 0) * cnt;
+          if (td.pp && td.pp[i] > 0) work[id].sumPP[i] += td.pp[i] * cnt;
+          work[id].c[i] += cnt;
+        }
+        if (td.v && td.v[i] > 0) work[id].v[i] += td.v[i];
+      }
+    }
+  }
+
+  const tiers = {};
+  for (const id of tierIds) {
+    const w = work[id];
+    tiers[id] = {
+      p: Array.from({length: n}, (_, i) => w.c[i] > 0 ? Math.round(w.sumP[i] / w.c[i] * 100) / 100 : 0),
+      pp: Array.from({length: n}, (_, i) => w.c[i] > 0 ? Math.round(w.sumPP[i] / w.c[i]) : 0),
+      c: Array.from(w.c),
+      v: Array.from(w.v, x => Math.round(x)),
+    };
+  }
+  return { tiers };
+}
+
+function buildTierSeries(from, to) {
+  const source = getTierSource();
+  if (!source || !source.tiers) return null;
+
+  return getTierGroups().map((group, idx) => {
+    const len = to - from;
+    const sumP = Array(len).fill(0);
+    const sumPP = Array(len).fill(0);
+    const cnt = Array(len).fill(0);
+    const amount = Array(len).fill(0);
+    for (const id of group.ids) {
+      const td = source.tiers[id];
+      if (!td) continue;
+      for (let s = from; s < to; s++) {
+        const j = s - from;
+        const c = td.c[s] || 0;
+        if (c > 0) {
+          sumP[j] += (td.p[s] || 0) * c;
+          if (td.pp && td.pp[s] > 0) sumPP[j] += td.pp[s] * c;
+          cnt[j] += c;
+        }
+        amount[j] += (td.v && td.v[s]) || 0;
+      }
+    }
+    return {
+      id: group.id,
+      label: group.label,
+      color: TIER_COLORS[idx],
+      p: cnt.map((c, i) => c > 0 ? Math.round(sumP[i] / c * 100) / 100 : null),
+      pp: cnt.map((c, i) => c > 0 ? Math.round(sumPP[i] / c) : null),
+      c: cnt,
+      v: amount,
+    };
+  });
+}
+
+// ---- Density Band Plugin ----
+const densityBandPlugin = {
+  id: 'densityBand',
+  afterDraw(chart) {
+    const opts = chart.options.plugins?.densityBand;
+    if (!opts || !opts.bandData) return;
+    const { bandData } = opts;
+    const { ctx, chartArea } = chart;
+    const x = chart.scales.x;
+    const y = chart.scales.y;
+    if (!x || !y || !chartArea) return;
+    const n = bandData.length;
+    ctx.save();
+    for (let i = 0; i < n; i++) {
+      const band = bandData[i];
+      if (!band || !Array.isArray(band)) continue;
+      const xC = x.getPixelForValue(i);
+      if (isNaN(xC)) continue;
+      const xL = i > 0 ? x.getPixelForValue(i - 1) : xC;
+      const xR = i < n - 1 ? x.getPixelForValue(i + 1) : xC;
+      const rawLeft  = (xC + (isNaN(xL) ? xC : xL)) / 2;
+      const rawRight = (xC + (isNaN(xR) ? xC : xR)) / 2;
+      // chartArea 경계 내에서 클리핑
+      const left  = Math.max(rawLeft,  chartArea.left);
+      const right = Math.min(rawRight, chartArea.right);
+      if (right <= left) continue;
+      // 1억 고정구간 (band[j] = j억~(j+1)억)
+      const maxDensity = Math.max(...band.map(v => v || 0));
+      if (maxDensity === 0) continue;
+      for (let j = 0; j < band.length; j++) {
+        const opacity = ((band[j] || 0) / maxDensity) * 0.7;
+        if (opacity < 0.005) continue;
+        const yTop = y.getPixelForValue(j + 1); // j+1억 (위쪽)
+        const yBot = y.getPixelForValue(j);     // j억   (아래쪽)
+        // chartArea 경계 밖이면 건너뜀
+        if (yBot <= chartArea.top || yTop >= chartArea.bottom) continue;
+        const drawTop = Math.max(yTop, chartArea.top);
+        const drawBot = Math.min(yBot, chartArea.bottom);
+        if (drawBot <= drawTop) continue;
+        ctx.fillStyle = `rgba(96,165,250,${opacity.toFixed(3)})`;
+        ctx.fillRect(left, drawTop, right - left, drawBot - drawTop);
+      }
+    }
+    ctx.restore();
+  }
+};
+if(window.Chart)Chart.register(densityBandPlugin);
+
+// ---- Charts ----
+let priceChart = null, volumeChart = null, amountChart = null;
+
+function updateCharts() {
+  const [from, to] = getSlotRange();
+  const labels = makeLabels(from, to);
+
+  // Determine tick density
+  const span = to - from;
+  const maxTicks = span <= 60 ? undefined : span <= 120 ? 40 : 20;
+
+  // Datasets
+  const priceSets = [];
+  const volSets = [];
+  let _bandData = null;
+  const tierSeries = tierMode !== 'off' ? buildTierSeries(from, to) : null;
+
+  if (tierSeries) {
+    document.getElementById('priceChartTitle').textContent = priceMetricMode==='pyeong'?'가격대별 월평균 평당가':'가격대별 월평균 거래가격';
+    document.getElementById('volumeChartTitle').textContent = '가격대별 월간 거래건수';
+    for (const tier of tierSeries) {
+      priceSets.push({
+        label: tier.label,
+        data: (priceMetricMode==='pyeong'?(tier.pp || []):tier.p),
+        borderColor: tier.color,
+        backgroundColor: 'transparent',
+        fill: false,
+        tension: 0.3,
+        pointRadius: 0,
+        borderWidth: 2,
+        spanGaps: true,
+      });
+      volSets.push({
+        label: tier.label,
+        data: tier.c,
+        backgroundColor: tier.color + 'cc',
+        borderRadius: 1,
+        barPercentage: 0.9,
+        categoryPercentage: 0.95,
+        stack: 'price-tier',
+      });
+    }
+  } else if (selectedGus.length === 0) {
+    document.getElementById('priceChartTitle').textContent = priceMetricMode==='pyeong'?'평당가 추이 (거래건수 가중평균, 만원/평)':'가격 추이 (거래건수 가중평균, 억원)';
+    document.getElementById('volumeChartTitle').textContent = '월간 거래건수';
+    const data = getMainData();
+    const pSlice = metricArray(data, 'p').slice(from, to);
+    const cSlice = data.c.slice(from, to);
+    const regionLabel = region === 'seoul' ? '서울' : region === 'gyeonggi' ? '경기' : region === 'incheon' ? '인천' : '전체';
+
+    // 거래 밀도 밴드 데이터 수집
+    const regionSrc = MKT[region] || MKT.all;
+    if (regionSrc.band) {
+      _bandData = regionSrc.band.slice(from, to);
+    }
+
+    priceSets.push({
+      label: regionLabel,
+      data: pSlice.map(v => v || null),
+      borderColor: '#3b82f6',
+      backgroundColor: 'rgba(59,130,246,.1)',
+      fill: true,
+      tension: 0.3,
+      pointRadius: 0,
+      borderWidth: 2,
+      spanGaps: true,
+    });
+
+    // 중위값 라인
+    if (data.median) {
+      const medSlice = metricArray(data, 'median').slice(from, to);
+      priceSets.push({
+        label: priceMetricMode==='pyeong'?'중위 평당가':'중위가',
+        data: medSlice.map(v => v || null),
+        borderColor: '#f59e0b',
+        backgroundColor: 'transparent',
+        fill: false,
+        tension: 0.3,
+        pointRadius: 0,
+        borderWidth: 1.5,
+        borderDash: [4, 3],
+        spanGaps: true,
+      });
+    }
+
+    // Volume bars with color by MoM
+    const bgColors = cSlice.map((v, i) => {
+      if (i === 0) return 'rgba(59,130,246,.6)';
+      return v >= (cSlice[i-1] || 0) ? 'rgba(239,68,68,.6)' : 'rgba(59,130,246,.6)';
+    });
+    volSets.push({
+      label: regionLabel,
+      data: cSlice,
+      backgroundColor: bgColors,
+      borderRadius: 1,
+      barPercentage: 0.9,
+      categoryPercentage: 0.95,
+    });
+  } else {
+    document.getElementById('priceChartTitle').textContent = priceMetricMode==='pyeong'?'평당가 추이 (거래건수 가중평균, 만원/평)':'가격 추이 (거래건수 가중평균, 억원)';
+    document.getElementById('volumeChartTitle').textContent = '월간 거래건수';
+    for (let gi = 0; gi < selectedGus.length; gi++) {
+      const g = selectedGus[gi];
+      const gd = MKT.gu[g];
+      if (!gd) continue;
+      const color = GU_COLORS[gi];
+      const pSlice = metricArray(gd, 'p').slice(from, to);
+      const cSlice = gd.c.slice(from, to);
+
+      priceSets.push({
+        label: g,
+        data: pSlice.map(v => v || null),
+        borderColor: color,
+        fill: false,
+        tension: 0.3,
+        pointRadius: 0,
+        borderWidth: 2,
+        spanGaps: true,
+      });
+
+      volSets.push({
+        label: g,
+        data: cSlice,
+        backgroundColor: color + '99',
+        borderRadius: 1,
+        barPercentage: 0.9,
+        categoryPercentage: 0.95,
+      });
+    }
+  }
+
+  const commonScaleX = {
+    ticks: { color: 'var(--muted)', font: { size: 10 }, maxTicksLimit: maxTicks, maxRotation: 0 },
+    grid: { color: 'var(--border)' },
+  };
+
+  // Price chart
+  if (priceChart) priceChart.destroy();
+  priceChart = NodoMarketCharts.create(document.getElementById('priceChart'), {
+    type: 'line',
+    data: { labels, datasets: priceSets },
+    options: {
+      animation: false,
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: selectedGus.length > 0 || (priceSets.length > 1), labels: { color: 'var(--text)', font: { size: 11 } } },
+        tooltip: {
+          itemSort: tierSeries ? (a, b) => (b.parsed.y || 0) - (a.parsed.y || 0) : undefined,
+          callbacks: {
+            label: ctx => {
+              const y = ctx.parsed.y;
+              if (y == null) return `${ctx.dataset.label}: -`;
+              const val = priceMetricMode==='pyeong' ? Math.round(y).toLocaleString() : y.toFixed(2);
+              return `${ctx.dataset.label}: ${val}${metricAxisSuffix()}`;
+            },
+          }
+        },
+        densityBand: tierSeries || priceMetricMode==='pyeong' ? null : (_bandData ? { bandData: _bandData } : null),
+      },
+      scales: {
+        x: commonScaleX,
+        y: (() => {
+          const priceVals = priceSets.flatMap(ds => ds.data.filter(v => v != null && v > 0));
+          const priceMax = priceVals.length > 0 ? Math.max(...priceVals) : 0;
+          const tickUnit = priceMetricMode === 'pyeong' ? 500 : 5;
+          const yMax = priceMax > 0 ? Math.ceil(priceMax * 1.08 / tickUnit) * tickUnit : undefined;
+          return {
+            min: 0,
+            max: yMax,
+            ticks: { color: 'var(--muted)', font: { size: 10 }, callback: v => v + metricAxisSuffix() },
+            grid: { color: 'var(--border)' },
+          };
+        })(),
+      },
+    },
+  }, refSlot - from);
+
+  // Volume chart
+  if (volumeChart) volumeChart.destroy();
+  volumeChart = NodoMarketCharts.create(document.getElementById('volumeChart'), {
+    type: 'bar',
+    data: { labels, datasets: volSets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: selectedGus.length > 0 || !!tierSeries, labels: { color: 'var(--text)', font: { size: 11 } } },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const total = ctx.chart.data.datasets.reduce((sum, ds) => sum + ((ds.data && ds.data[ctx.dataIndex]) || 0), 0);
+              const value = ctx.parsed.y || 0;
+              const share = tierSeries && total > 0 ? ` (${(value / total * 100).toFixed(1)}%)` : '';
+              return `${ctx.dataset.label}: ${value.toLocaleString()}건${share}`;
+            },
+          }
+        },
+      },
+      scales: {
+        x: { ...commonScaleX, stacked: !!tierSeries },
+        y: {
+          stacked: !!tierSeries,
+          ticks: { color: 'var(--muted)', font: { size: 10 }, callback: v => v >= 1000 ? (v/1000).toFixed(0) + 'k' : v },
+          grid: { color: 'var(--border)' },
+        },
+      },
+    },
+  }, refSlot - from);
+
+  // Amount chart (월간 거래금액)
+  const amountSets = [];
+
+  // 단위 결정: 최대값 기준으로 조원/억원 선택
+  let amountUnit = '억';
+  let amountDiv = 1;
+
+  if (selectedGus.length === 0 && region === 'all') {
+    // 전체 탭: 서울/경기/인천 스택
+    const regions = [
+      { key: 'seoul',    label: '서울', color: 'rgba(167,139,250,.75)' },
+      { key: 'gyeonggi', label: '경기', color: 'rgba(110,231,183,.75)' },
+      { key: 'incheon',  label: '인천', color: 'rgba(56,189,248,.75)'  },
+    ];
+    const maxV = Math.max(...(MKT.all.v?.slice(from, to) || [0]));
+    if (maxV >= 10000) { amountUnit = '조'; amountDiv = 10000; }
+    for (const rd of regions) {
+      const vSlice = (MKT[rd.key].v || []).slice(from, to);
+      amountSets.push({
+        label: rd.label,
+        data: vSlice.map(v => amountDiv > 1 ? Math.round(v / amountDiv * 10) / 10 : v),
+        backgroundColor: rd.color,
+        borderRadius: 1,
+        barPercentage: 0.9,
+        categoryPercentage: 0.95,
+        stack: 'amount',
+      });
+    }
+  } else if (selectedGus.length === 0) {
+    // 단일 지역
+    const data = getMainData();
+    const vSlice = (data.v || []).slice(from, to);
+    const maxV = Math.max(...vSlice);
+    if (maxV >= 10000) { amountUnit = '조'; amountDiv = 10000; }
+    const regionLabel2 = region === 'seoul' ? '서울' : region === 'gyeonggi' ? '경기' : region === 'incheon' ? '인천' : '전체';
+    const bgColors = vSlice.map((v, i) => {
+      if (i === 0) return 'rgba(59,130,246,.6)';
+      return v >= (vSlice[i-1] || 0) ? 'rgba(239,68,68,.6)' : 'rgba(59,130,246,.6)';
+    });
+    amountSets.push({
+      label: regionLabel2,
+      data: vSlice.map(v => amountDiv > 1 ? Math.round(v / amountDiv * 10) / 10 : v),
+      backgroundColor: bgColors,
+      borderRadius: 1,
+      barPercentage: 0.9,
+      categoryPercentage: 0.95,
+    });
+  } else {
+    // 구 선택
+    const vSets = [];
+    for (let gi = 0; gi < selectedGus.length; gi++) {
+      const g = selectedGus[gi];
+      const gd = MKT.gu[g];
+      if (!gd || !gd.vol) continue;
+      vSets.push(gd.vol.slice(from, to));
+    }
+    const maxV = vSets.length ? Math.max(...vSets.flat()) : 0;
+    if (maxV >= 10000) { amountUnit = '조'; amountDiv = 10000; }
+    for (let gi = 0; gi < selectedGus.length; gi++) {
+      const g = selectedGus[gi];
+      const gd = MKT.gu[g];
+      if (!gd || !gd.vol) continue;
+      const vSlice = gd.vol.slice(from, to);
+      amountSets.push({
+        label: g,
+        data: vSlice.map(v => amountDiv > 1 ? Math.round(v / amountDiv * 10) / 10 : v),
+        backgroundColor: GU_COLORS[gi] + '99',
+        borderRadius: 1,
+        barPercentage: 0.9,
+        categoryPercentage: 0.95,
+        stack: 'amount',
+      });
+    }
+  }
+
+  const isStacked = region === 'all' || selectedGus.length > 1;
+  document.getElementById('amountChartTitle').textContent = `월간 거래금액 (${amountUnit}원)`;
+  if (amountChart) amountChart.destroy();
+  amountChart = NodoMarketCharts.create(document.getElementById('amountChart'), {
+    type: 'bar',
+    data: { labels, datasets: amountSets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: region === 'all' || selectedGus.length > 0, labels: { color: 'var(--text)', font: { size: 11 } } },
+        tooltip: {
+          callbacks: {
+            label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y?.toLocaleString() ?? 0}${amountUnit}`,
+          }
+        },
+      },
+      scales: {
+        x: { ...commonScaleX, stacked: isStacked },
+        y: {
+          stacked: isStacked,
+          ticks: {
+            color: 'var(--muted)',
+            font: { size: 10 },
+            callback: v => v + amountUnit,
+          },
+          grid: { color: 'var(--border)' },
+        },
+      },
+    },
+  }, refSlot - from);
+
+  saveHash();
+}
+
+// ---- Gu Table ----
+function updateGuTable() {
+  const gus = Object.keys(MKT.gu);
+  const rows = [];
+
+  const s = refSlot;
+  for (const g of gus) {
+    const gd = MKT.gu[g];
+    if (region === 'seoul' && gd.r !== 1) continue;
+    if (region === 'gyeonggi' && gd.r !== 0) continue;
+    if (region === 'incheon' && gd.r !== 2) continue;
+
+    const curC = gd.c[s] || 0;
+    const curP = metricValue(gd, 'p', s);
+    // 해당 월에 거래가 아예 없는 구는 표시하되 0으로
+    const prevC = s > 0 ? (gd.c[s - 1] || 0) : 0;
+    const momC = prevC > 0 ? (curC - prevC) / prevC * 100 : null;
+    const avg3C = Math.round((curC + (gd.c[s-1]||0) + (gd.c[s-2]||0)) / 3);
+    const prevP = s > 0 ? metricValue(gd, 'p', s - 1) : 0;
+    const momP = prevP > 0 ? (curP - prevP) / prevP * 100 : null;
+    const yoySlot = s - 12;
+    const yoyC = yoySlot >= 0 && gd.c[yoySlot] > 0
+      ? (curC - gd.c[yoySlot]) / gd.c[yoySlot] * 100 : null;
+
+    const lastMedian = metricValue(gd, 'median', s);
+    rows.push({ name: g, region: gd.r, lastC: curC, momC, avg3C, lastP: curP, lastMedian, momP, yoyC });
+  }
+
+  // Sort
+  rows.sort((a, b) => {
+    let va = a[tSortKey], vb = b[tSortKey];
+    if (va === null) va = -Infinity;
+    if (vb === null) vb = -Infinity;
+    if (typeof va === 'string') return tSortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+    return tSortAsc ? va - vb : vb - va;
+  });
+
+  // Arrows
+  document.querySelectorAll('.sort-arrow').forEach(el => el.textContent = '');
+  const arrow = document.getElementById('st-' + tSortKey);
+  if (arrow) arrow.textContent = tSortAsc ? '\u25B2' : '\u25BC';
+
+  const tbody = document.getElementById('guBody');
+  if (rows.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:20px;color:var(--muted)">데이터 없음</td></tr>';
+    return;
+  }
+
+  function fmtChg(v) {
+    if (v === null) return '<span style="color:var(--muted)">-</span>';
+    const cls = v > 0 ? 'up' : v < 0 ? 'dn' : '';
+    const sign = v > 0 ? '+' : '';
+    return `<span class="${cls}">${sign}${v.toFixed(1)}%</span>`;
+  }
+
+  let html = '';
+  for (const r of rows) {
+    const isSel = selectedGus.includes(r.name);
+    const bgStyle = isSel ? `background:${GU_COLORS[selectedGus.indexOf(r.name)]}22;` : '';
+    const regionBadge = r.region === 1
+      ? '<span style="color:#a78bfa;font-size:10px;">서울</span>'
+      : r.region === 2
+      ? '<span style="color:#38bdf8;font-size:10px;">인천</span>'
+      : '<span style="color:#6ee7b7;font-size:10px;">경기</span>';
+    html += `<tr style="${bgStyle}" onclick="toggleGu('${r.name}')">
+      <td style="font-weight:${isSel ? 700 : 400}">${r.name}</td>
+      <td>${regionBadge}</td>
+      <td style="text-align:right;font-weight:600">${r.lastC.toLocaleString()}</td>
+      <td style="text-align:right">${fmtChg(r.momC)}</td>
+      <td style="text-align:right">${r.avg3C.toLocaleString()}</td>
+      <td style="text-align:right;font-weight:600">${fmtMetricPrice(r.lastP)}</td>
+      <td style="text-align:right;color:var(--muted)">${r.lastMedian > 0 ? fmtMetricPrice(r.lastMedian) : '-'}</td>
+      <td style="text-align:right">${fmtChg(r.momP)}</td>
+      <td style="text-align:right">${fmtChg(r.yoyC)}</td>
+    </tr>`;
+  }
+  tbody.innerHTML = html;
+}
+
+function sortTable(key) {
+  if (tSortKey === key) tSortAsc = !tSortAsc;
+  else { tSortKey = key; tSortAsc = key === 'name'; }
+  updateGuTable();
+}
+
+// ---- Update all ----
+function updateAll() {
+  updateStats();
+  updateCharts();
+  updateGuTable();
+  // 거래 내역: refSlot이 바뀌었으면 월 동기화
+  if (typeof syncTxMonth === 'function') syncTxMonth();
+}
+
+// ---- Hash state ----
+function saveHash() {
+  const params = [];
+  if (region !== 'all') params.push('r=' + region);
+  if (selectedGus.length) params.push('gu=' + selectedGus.join(','));
+  if (tierMode !== 'off') params.push('tier=' + tierMode);
+  if (priceMetricMode !== 'total') params.push('pm=' + priceMetricMode);
+  params.push('from=' + document.getElementById('fromYear').value);
+  params.push('to=' + document.getElementById('toYear').value);
+  params.push('m=' + refSlot);
+  if (refMonthExplicit) params.push('mExact=1');
+  location.hash = params.join('&');
+}
+
+function parseHash() {
+  const h = location.hash.replace('#', '');
+  if (!h) return;
+  const params = {};
+  h.split('&').forEach(p => {
+    const [k, v] = p.split('=');
+    if (k && v) params[k] = decodeURIComponent(v);
+  });
+
+  if (params.r && ['all','seoul','gyeonggi','incheon'].includes(params.r)) {
+    region = params.r;
+    document.querySelectorAll('[data-region]').forEach(b => b.classList.toggle('active', b.dataset.region === region));
+  }
+  if (params.gu) {
+    selectedGus = params.gu.split(',').filter(g => MKT.gu[g]).slice(0, 5);
+    buildGuMenu();
+    renderChips();
+  }
+  if (params.tier && ['off','simple','detail'].includes(params.tier)) {
+    tierMode = params.tier;
+    document.querySelectorAll('[data-tier-mode]').forEach(b => b.classList.toggle('active', b.dataset.tierMode === tierMode));
+  }
+  if (params.pm && ['total','pyeong'].includes(params.pm)) {
+    priceMetricMode = params.pm;
+    try { localStorage.setItem('aptPriceMetricMode', priceMetricMode); } catch(e) {}
+  }
+  if (params.from) document.getElementById('fromYear').value = params.from;
+  if (params.to) document.getElementById('toYear').value = params.to;
+  if (params.m) {
+    const m = parseInt(params.m);
+    if (m >= 0 && m < MKT.meta.months) {
+      const latest = findLastDataSlot(MKT.all.c);
+      const exact = params.mExact === '1';
+      // Older builds wrote the previous month into the hash when the latest
+      // month had partial data. Treat that stale "latest" bookmark as latest.
+      refSlot = !exact && latest === m + 1 ? latest : m;
+      refMonthExplicit = exact;
+    }
+  }
+}
+
+// =====================================================
+// ---- Trade History (무한 스크롤) ----
+// =====================================================
+let txState = {
+  month: null,   // 'YYYY-MM'
+  page: 1,
+  loading: false,
+  hasNext: false,
+  totalLoaded: 0,
+  pending: [],
+  initialized: false,
+  activeToken: 0,
+};
+let txObserver = null;
+let txSyncedRefSlot = null;
+const TX_RENDER_BATCH = 250;
+
+function slotToYYYYMM(slot) {
+  const y = MKT.meta.startYear + Math.floor(slot / 12);
+  const m = (slot % 12) + 1;
+  return `${y}-${String(m).padStart(2, '0')}`;
+}
+
+function fmtPrice(v) {
+  // v: 만원 단위
+  if (v == null || isNaN(v)) return '-';
+  v = Math.round(v);
+  if (v >= 10000) {
+    const eok = Math.floor(v / 10000);
+    const man = v % 10000;
+    return man > 0 ? `${eok}억 ${man.toLocaleString()}만` : `${eok}억`;
+  }
+  return v.toLocaleString() + '만';
+}
+
+function regionCodeFromTab() {
+  if (region === 'seoul')    return 1;
+  if (region === 'gyeonggi') return 0;
+  if (region === 'incheon')  return 2;
+  return null; // all
+}
+
+function regionBadgeHtml(gu) {
+  const gd = MKT.gu[gu];
+  if (!gd) return '';
+  if (gd.r === 1) return '<span style="color:#a78bfa;font-size:10px;margin-right:3px;">서울</span>';
+  if (gd.r === 2) return '<span style="color:#38bdf8;font-size:10px;margin-right:3px;">인천</span>';
+  return '<span style="color:#6ee7b7;font-size:10px;margin-right:3px;">경기</span>';
+}
+
+function buildTxMonthSelect() {
+  const sel = document.getElementById('txMonthSel');
+  if (!sel) return;
+  const allC = MKT.all.c;
+  const months = [];
+  for (let s = MKT.meta.months - 1; s >= 0; s--) {
+    if (allC[s] > 0) months.push(s);
+    if (months.length >= 36) break;
+  }
+  sel.innerHTML = months.map(s => {
+    const val = slotToYYYYMM(s);
+    const lbl = slotLabel(s);
+    return `<option value="${val}">${lbl}</option>`;
+  }).join('');
+}
+
+function onTxMonthChange() {
+  const sel = document.getElementById('txMonthSel');
+  if (sel) resetTrades(sel.value);
+}
+
+function resetTrades(month) {
+  if (!month) return;
+  const sel = document.getElementById('txMonthSel');
+  if (sel) sel.value = month;
+
+  txState.activeToken++;
+  txState.month   = month;
+  txState.page    = 1;
+  txState.loading = false;
+  txState.hasNext = true;
+  txState.totalLoaded = 0;
+  txState.pending = [];
+  document.getElementById('tradesBody').innerHTML = '';
+  document.getElementById('tradesEnd').style.display   = 'none';
+  document.getElementById('tradesEmpty').style.display = 'none';
+  document.getElementById('tradesLoader').style.display = 'none';
+  document.getElementById('tradesMonthBadge').textContent = month || '';
+  document.getElementById('tradesCnt').textContent = '';
+  loadNextTrades();
+}
+
+async function loadNextTrades() {
+  if (txState.loading) return;
+  if (txState.pending.length > 0) {
+    renderTradeBatch();
+    return;
+  }
+  if (txState.page > 1 && !txState.hasNext) return;
+
+  txState.loading = true;
+  const token = txState.activeToken;
+  document.getElementById('tradesLoader').style.display = '';
+
+  while (true) {
+    const url = `../data/market/${txState.month}/${txState.page}.json`;
+    let data;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('not found');
+      data = await res.json();
+    } catch (e) {
+      if (token !== txState.activeToken) return;
+      document.getElementById('tradesLoader').style.display = 'none';
+      if (txState.page === 1) {
+        document.getElementById('tradesEmpty').style.display = '';
+      } else {
+        document.getElementById('tradesEnd').style.display = '';
+      }
+      txState.loading = false;
+      return;
+    }
+
+    if (token !== txState.activeToken) return;
+
+    txState.hasNext = data.meta.page < data.meta.pages;
+    txState.page++;
+
+    const trades = data.data || [];
+
+    // 지역 탭 기준 필터링
+    const rc = regionCodeFromTab();
+    const filtered = rc !== null
+      ? trades.filter(t => { const gd = MKT.gu[t.g]; return gd && gd.r === rc; })
+      : trades;
+
+    txState.pending = filtered;
+    if (filtered.length > 0 || !txState.hasNext) break;
+  }
+
+  document.getElementById('tradesLoader').style.display = 'none';
+  txState.loading = false;
+  renderTradeBatch();
+}
+
+function renderTradeBatch() {
+  const batch = txState.pending.splice(0, TX_RENDER_BATCH);
+  const tbody = document.getElementById('tradesBody');
+
+  if (batch.length > 0) {
+    let html = '';
+    const showRegion = regionCodeFromTab() === null; // 전체 탭일 때만 지역 배지 표시
+    for (const t of batch) {
+      const badge = showRegion ? regionBadgeHtml(t.g) : '';
+      const area  = t.a != null ? Number(t.a).toFixed(1) : '-';
+      const floor = t.f != null ? t.f + '층' : '-';
+      const pp = t.pp || priceManToPyeongMan(t.p, t.a);
+      html += `<tr>
+        <td>${badge}${t.g || '-'}</td>
+        <td>${t.n || '-'}</td>
+        <td style="text-align:right;">${area}</td>
+        <td style="text-align:right;">${floor}</td>
+        <td style="text-align:right;font-weight:600;">${fmtPrice(t.p)}</td>
+        <td style="text-align:right;color:var(--muted);">${pp ? Math.round(pp).toLocaleString() + '만/평' : '-'}</td>
+        <td style="text-align:right;color:var(--muted);">${t.d || '-'}</td>
+      </tr>`;
+    }
+    tbody.innerHTML += html;
+    txState.totalLoaded += batch.length;
+    document.getElementById('tradesCnt').textContent = `${txState.totalLoaded.toLocaleString()}건 표시됨`;
+  }
+
+  updateTradeFooter();
+  fillTradeViewportIfNeeded();
+}
+
+function updateTradeFooter() {
+  const hasMoreRows = txState.pending.length > 0 || txState.hasNext || txState.loading;
+  if (txState.totalLoaded === 0 && !hasMoreRows) {
+    document.getElementById('tradesEmpty').style.display = '';
+  } else {
+    document.getElementById('tradesEmpty').style.display = 'none';
+  }
+
+  if (txState.totalLoaded > 0 && !hasMoreRows) {
+    document.getElementById('tradesEnd').style.display = '';
+  } else {
+    document.getElementById('tradesEnd').style.display = 'none';
+  }
+}
+
+function fillTradeViewportIfNeeded() {
+  const box = document.getElementById('tradesScrollBox');
+  if (!box || txState.loading) return;
+  if (box.scrollHeight <= box.clientHeight + 20 && (txState.pending.length > 0 || txState.hasNext)) {
+    loadNextTrades();
+  }
+}
+
+function maybeLoadMoreTrades() {
+  const box = document.getElementById('tradesScrollBox');
+  if (!box || txState.loading) return;
+  const nearBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 160;
+  if (nearBottom && (txState.pending.length > 0 || txState.hasNext)) {
+    loadNextTrades();
+  }
+}
+
+function setupTxObserver() {
+  if (txObserver) {
+    txObserver.disconnect();
+    txObserver = null;
+  }
+  const box = document.getElementById('tradesScrollBox');
+  if (box && !box.dataset.txScrollBound) {
+    box.addEventListener('scroll', maybeLoadMoreTrades, { passive: true });
+    box.dataset.txScrollBound = '1';
+  }
+}
+
+function syncTxMonth() {
+  if (!txState.initialized) return;
+  if (refSlot === txSyncedRefSlot) return;
+  const newMonth = slotToYYYYMM(refSlot);
+  txSyncedRefSlot = refSlot;
+  resetTrades(newMonth);
+}
+
+function initTrades() {
+  buildTxMonthSelect();
+  setupTxObserver();
+  txState.initialized = true;
+  txSyncedRefSlot = refSlot;
+  const latestTradeSlot = findLastDataSlot(MKT.all.c);
+  const initialTradeSlot = refMonthExplicit ? refSlot : (latestTradeSlot >= 0 ? latestTradeSlot : refSlot);
+  resetTrades(slotToYYYYMM(initialTradeSlot));
+}
+
+init();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"b3454008be2746fcba34f74a8f3b4e36","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+{
+  "annual": [
+    {
+      "year": "2024",
+      "stac_yymm": "202412",
+      "revenue": 36,
+      "operating_profit": -43,
+      "net_income": -40,
+      "op_margin": -119.44444444444444
+    },
+    {
+      "year": "2023",
+      "stac_yymm": "202312",
+      "revenue": 45,
+      "operating_profit": -29,
+      "net_income": -50,
+      "op_margin": -64.44444444444444
+    },
+    {
+      "year": "2022",
+      "stac_yymm": "202212",
+      "revenue": 13,
+      "operating_profit": -33,
+      "net_income": -97,
+      "op_margin": -253.84615384615384
+    },
+    {
+      "year": "2021",
+      "stac_yymm": "202112",
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null
+    }
+  ],
+  "name": "아이빔테크놀로지",
+  "quarterly": [
+    {
+      "period": "2026Q3",
+      "stac_yymm": "202609",
+      "fiscal_year_end": "202612",
+      "fiscal_quarter": 3,
+      "revenue": 13.52870276,
+      "operating_profit": -11.57681574,
+      "net_income": -12.73805414,
+      "op_margin": -85.57225290091303,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2024Q4",
+      "stac_yymm": "202412",
+      "fiscal_year_end": "202412",
+      "fiscal_quarter": 4,
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2023Q4",
+      "stac_yymm": "202312",
+      "fiscal_year_end": "202312",
+      "fiscal_quarter": 4,
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2022Q4",
+      "stac_yymm": "202212",
+      "fiscal_year_end": "202212",
+      "fiscal_quarter": 4,
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2021.12 (회계기간 미확인)",
+      "stac_yymm": "202112",
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    }
+  ],
+  "ratios": {
+    "period": "2026Q3",
+    "basis": "ytd",
+    "roe": -12.676376575337123,
+    "eps": -182,
+    "bps": 1646.7295805314639,
+    "bps_shares_as_of": "2026-09-30",
+    "debt_ratio": 10.712830286981067,
+    "op_margin": -63.754099091108074,
+    "net_margin": -62.358363323582985
+  },
+  "ticker": "460470",
+  "warnings": [
+    {
+      "ticker": "460470",
+      "reason": "ambiguous_fiscal_period",
+      "periods": [
+        "202112",
+        "202212",
+        "202312",
+        "202412"
+      ]
+    }
+  ]
+}

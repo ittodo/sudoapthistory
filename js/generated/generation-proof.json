@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "layoutSource": "be64e7e8d8d0cda3ceb0a1f3a2c49b039075ada721c6910fdb6180c7de313103",
+  "runtimeSource": "8693ab8e550311d33d17332f7c3a7dcdb5eed0a2a7ceb97f39dfddafe53b641b",
+  "files": {
+    "housing-columns.mjs": "b641ba17daec9fd3d332bb902a1125073ea84dda66a1ad45410dc86e42a33079",
+    "housing-layouts.json": "31e11be6781ee0c510b7690a27602d2e55955680447d7a719a50a2b13e95936f"
+  },
+  "tables": [
+    "ComplexIdentity",
+    "AreaIdentity",
+    "TradeGroup",
+    "SaleFact",
+    "RentalFact",
+    "ConversionRate",
+    "Metadata",
+    "AreaMetadata",
+    "ApprovedLink",
+    "ContractExtra",
+    "StateChange",
+    "Coverage",
+    "SaleMapState",
+    "RentalMapState",
+    "StateInterval",
+    "SaleComparison",
+    "RentalComparison",
+    "TradeOrder",
+    "StateUpdateOrder",
+    "ContractDetail",
+    "ContractUnmatched",
+    "SaleDetailReference",
+    "ExcludedSaleFact",
+    "PartitionOrder"
+  ],
+  "nativeFiles": {
+    "housing_columns.rs": "0e420c8a156350b741fc398bf1d95f7563c0f6ce4dd51ed2eb11afc40afd05a9",
+    "housing-layouts.json": "31e11be6781ee0c510b7690a27602d2e55955680447d7a719a50a2b13e95936f"
+  }
+}

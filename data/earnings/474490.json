@@ -1,0 +1,66 @@
+{
+  "annual": [
+    {
+      "year": "2024",
+      "stac_yymm": "202412",
+      "revenue": 0,
+      "operating_profit": 0,
+      "net_income": 2,
+      "op_margin": null
+    },
+    {
+      "year": "2023",
+      "stac_yymm": "202312",
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null
+    }
+  ],
+  "name": "유안타제16호스팩",
+  "quarterly": [
+    {
+      "period": "2024Q4",
+      "stac_yymm": "202412",
+      "fiscal_year_end": "202412",
+      "fiscal_quarter": 4,
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2023.12 (회계기간 미확인)",
+      "stac_yymm": "202312",
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    }
+  ],
+  "ratios": {
+    "roe": 2.92,
+    "eps": 44,
+    "bps": 1986,
+    "debt_ratio": 15.16
+  },
+  "ticker": "474490",
+  "warnings": [
+    {
+      "ticker": "474490",
+      "reason": "ambiguous_fiscal_period",
+      "periods": [
+        "202312",
+        "202412"
+      ]
+    }
+  ]
+}

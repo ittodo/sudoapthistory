@@ -1,0 +1,47 @@
+{
+  "annual": [],
+  "name": "IBKS제23호스팩",
+  "quarterly": [
+    {
+      "period": "2024.12 (회계기간 미확인)",
+      "stac_yymm": "202412",
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2023.12 (회계기간 미확인)",
+      "stac_yymm": "202312",
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    }
+  ],
+  "ratios": {
+    "roe": 1.45,
+    "eps": 29,
+    "bps": 2008,
+    "debt_ratio": 18.19
+  },
+  "ticker": "467930",
+  "warnings": [
+    {
+      "ticker": "467930",
+      "reason": "ambiguous_fiscal_period",
+      "periods": [
+        "202312",
+        "202412"
+      ]
+    }
+  ]
+}

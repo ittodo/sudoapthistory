@@ -1,0 +1,119 @@
+name: Cloudflare Production
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cloudflare-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: vars.NODESTREAM_DEPLOYMENT_PROVIDER == 'cloudflare' && github.ref == 'refs/heads/main'
+    environment: cloudflare-production
+    runs-on: ubuntu-latest
+    env:
+      # Full verification remains available for separate diagnostic runs.
+      # Production builds reuse valid caches on every day and event type.
+      NODO_FULL_VERIFY: '0'
+    steps:
+      - uses: actions/checkout@v5
+      - name: Require committed cutover contract
+        run: node -e "if(require('./tools/deployment-provider.json').provider!=='cloudflare')process.exit(1)"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Install tested Rust toolchain for native projection tests
+        run: rustup toolchain install 1.92.0 --profile minimal && rustup override set 1.92.0
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            tools/native-projection/target
+          key: native-projection-${{ runner.os }}-1.92.0-${{ hashFiles('tools/native-projection/Cargo.lock', 'tools/native-projection/Cargo.toml', 'tools/native-projection/build.rs', 'tools/native-projection/src/**', 'tools/native-projection/vendor/**') }}
+          restore-keys: native-projection-${{ runner.os }}-1.92.0-
+      - run: npm run test:search
+      - run: npm run test:current-review
+      - name: Verify explicitly approved production target and plan
+        env:
+          NODESTREAM_DEPLOYMENT_PROVIDER: ${{ vars.NODESTREAM_DEPLOYMENT_PROVIDER }}
+          CLOUDFLARE_PRODUCTION_ENABLED: ${{ vars.CLOUDFLARE_PRODUCTION_ENABLED }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_PRODUCTION_D1_ID: ${{ vars.CLOUDFLARE_PRODUCTION_D1_ID }}
+          CLOUDFLARE_WORKERS_PLAN: ${{ vars.CLOUDFLARE_WORKERS_PLAN }}
+          CLOUDFLARE_PAID_APPROVED: ${{ vars.CLOUDFLARE_PAID_APPROVED }}
+          CLOUDFLARE_PRODUCTION_AUTH_APPROVED: ${{ vars.CLOUDFLARE_PRODUCTION_AUTH_APPROVED }}
+          CLOUDFLARE_PRODUCTION_WRITES_APPROVED: ${{ vars.CLOUDFLARE_PRODUCTION_WRITES_APPROVED }}
+        run: node tools/verify-cloudflare-production.mjs
+      # test-map-model.cjs and test-map-parcels.cjs already run in test:current-review.
+      - run: npm run test:daily
+      - name: Verify rental market and existing rental screens
+        run: npm run test:market && node tools/test-rental-model.cjs && node tools/test-rental-worker.cjs
+      - run: npm run typecheck && npm run test:api
+      - name: Verify calculator models and isolated local packaging
+        run: node --test tools/test-salary.mjs tools/test-transaction-tax.mjs tools/test-holding-tax-build.mjs
+      - run: node --test tools/test-weekly-verification.mjs tools/test-cloudflare-*.mjs tools/test-site-layout.mjs tools/test-apartment-data.mjs tools/test-apartment-groups.mjs tools/test-group-sale-completion.mjs tools/test-validation-session.mjs tools/test-cache-store.mjs
+      - run: node tools/verify-site-layout.mjs --ref "$GITHUB_SHA"
+      - name: Reuse private calculation database
+        uses: actions/cache@v4
+        with:
+          path: cloudflare/dist/housing-cache.sqlite
+          key: housing-cache-v1-${{ runner.os }}-${{ github.sha }}
+          restore-keys: housing-cache-v1-${{ runner.os }}-
+      - name: Refresh published 주담대 평균금리 (preserve last verified dataset on failure)
+        run: |
+          node tools/collect-mortgage.mjs || echo "::warning::주담대 평균금리 refresh failed; last verified published rates retained"
+      - run: npm run build
+      - name: Ensure the explicitly approved board table only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_PRODUCTION_D1_ID: ${{ vars.CLOUDFLARE_PRODUCTION_D1_ID }}
+          CLOUDFLARE_PRODUCTION_WRITES_APPROVED: ${{ vars.CLOUDFLARE_PRODUCTION_WRITES_APPROVED }}
+        run: node tools/ensure-cloudflare-board-schema.mjs
+      - name: Ensure explicitly approved member library tables only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_PRODUCTION_D1_ID: ${{ vars.CLOUDFLARE_PRODUCTION_D1_ID }}
+          CLOUDFLARE_PRODUCTION_WRITES_APPROVED: ${{ vars.CLOUDFLARE_PRODUCTION_WRITES_APPROVED }}
+        run: node tools/ensure-cloudflare-library-schema.mjs
+      - name: Ensure explicitly approved admin audit table only
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_PRODUCTION_D1_ID: ${{ vars.CLOUDFLARE_PRODUCTION_D1_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_PRODUCTION_WRITES_APPROVED: ${{ vars.CLOUDFLARE_PRODUCTION_WRITES_APPROVED }}
+        run: node tools/ensure-cloudflare-admin-schema.mjs
+      - name: Ensure explicitly approved page analytics tables only
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_PRODUCTION_D1_ID: ${{ vars.CLOUDFLARE_PRODUCTION_D1_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_PRODUCTION_WRITES_APPROVED: ${{ vars.CLOUDFLARE_PRODUCTION_WRITES_APPROVED }}
+        run: node tools/ensure-cloudflare-page-schema.mjs
+      - name: Deploy without automatic schema migration
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy --env production --var RELEASE_SHA:$GITHUB_SHA
+      - name: Verify same SHA and public bytes
+        run: node tools/verify-cloudflare-deployment.mjs https://nodostream.com "$GITHUB_SHA" cloudflare/dist/public/deployment-manifest.json > cloudflare/dist/verified-release.json
+      - name: Verify production authentication remains available
+        run: node tools/verify-cloudflare-auth-start.mjs --production
+      - name: Remove unused private price cache after verified deployment
+        run: node tools/prune-region-price-cache.mjs --apply > cloudflare/dist/price-cache-cleanup.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-production-${{ github.sha }}
+          path: |
+            cloudflare/dist/public/deployment.json
+            cloudflare/dist/public/deployment-manifest.json
+            cloudflare/dist/verified-release.json
+            cloudflare/dist/build-timings.json
+            cloudflare/dist/price-cache-cleanup.json

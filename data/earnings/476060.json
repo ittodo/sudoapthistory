@@ -1,0 +1,131 @@
+{
+  "annual": [
+    {
+      "year": "2024",
+      "stac_yymm": "202412",
+      "revenue": 148,
+      "operating_profit": -48,
+      "net_income": -81,
+      "op_margin": -32.432432432432435
+    },
+    {
+      "year": "2023",
+      "stac_yymm": "202312",
+      "revenue": 211,
+      "operating_profit": 22,
+      "net_income": 17,
+      "op_margin": 10.42654028436019
+    },
+    {
+      "year": "2022",
+      "stac_yymm": "202212",
+      "revenue": 1,
+      "operating_profit": -148,
+      "net_income": -144,
+      "op_margin": -14800
+    },
+    {
+      "year": "2021",
+      "stac_yymm": "202112",
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null
+    }
+  ],
+  "name": "온코닉테라퓨틱스",
+  "quarterly": [
+    {
+      "period": "2026Q3",
+      "stac_yymm": "202609",
+      "fiscal_year_end": "202612",
+      "fiscal_quarter": 3,
+      "revenue": 170.15531839,
+      "operating_profit": -43.45690732,
+      "net_income": -76.89418786,
+      "op_margin": -25.53955276343214,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2024Q4",
+      "stac_yymm": "202412",
+      "fiscal_year_end": "202412",
+      "fiscal_quarter": 4,
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2023Q4",
+      "stac_yymm": "202312",
+      "fiscal_year_end": "202312",
+      "fiscal_quarter": 4,
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2022Q4",
+      "stac_yymm": "202212",
+      "fiscal_year_end": "202212",
+      "fiscal_quarter": 4,
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2021.12 (회계기간 미확인)",
+      "stac_yymm": "202112",
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    }
+  ],
+  "ratios": {
+    "period": "2026Q3",
+    "basis": "ytd",
+    "roe": 9.666344117584977,
+    "eps": 37,
+    "bps": 1745.4025422041657,
+    "bps_shares_as_of": "2026-09-30",
+    "debt_ratio": 4.919576132389617,
+    "op_margin": 4.70423315491974,
+    "net_margin": 3.8830827404395016
+  },
+  "ticker": "476060",
+  "warnings": [
+    {
+      "ticker": "476060",
+      "reason": "ambiguous_fiscal_period",
+      "periods": [
+        "202112",
+        "202212",
+        "202312",
+        "202412"
+      ]
+    }
+  ]
+}

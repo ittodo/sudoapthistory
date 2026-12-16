@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="naver-site-verification" content="7bf6e7549b1b7c6597d67ac5a149e92342b83e3e" />
+<title>서울·경기·인천 아파트 투자 스크리너</title>
+<meta name="description" content="국토교통부 실거래가 데이터 기반 서울·경기·인천 아파트 단지+평형의 CAGR, MDD, 샤프비율 등 투자 지표 분석. 2006~2026년 실거래 데이터 무료 제공.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="서울·경기·인천 아파트 투자 스크리너">
+<meta property="og:description" content="국토교통부 실거래가 2006~2026년 데이터 기반. 서울·경기·인천 단지의 CAGR, MDD, 샤프비율, 수익률 분석. 무료.">
+<meta property="og:url" content="https://nodostream.com">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="아파트 투자 스크리너">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="서울·경기·인천 아파트 투자 스크리너">
+<meta name="twitter:description" content="서울·경기·인천 아파트 실거래가 투자 지표 분석. CAGR, MDD, 샤프비율. 무료.">
+<link rel="canonical" href="https://nodostream.com">
+<!-- AdSense: 콘텐츠 로드 완료 후 동적 삽입 (정책 준수) -->
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/calc-utils.js?v=20260921-compound-return"></script>
+<script src="js/data-loader.js?v=20260907-parcel-index-v2"></script>
+<link rel="stylesheet" href="css/main.css?v=20260922-home1">
+<script src="/js/site-theme.js"></script>
+<link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/responsive.css">
+<script src="/js/apartment-links.js"></script>
+<script src="/js/apartment-search.js?v=20260920-search1"></script>
+<script defer src="/js/site-shell.js"></script>
+<script defer src="/js/page-analytics.js"></script></head>
+<body>
+<div id="loading"><div class="sp"></div><span style="color:var(--muted);font-size:13px" id="loadMsg">데이터 로딩 중...</span></div>
+
+<div id="app" style="display:none;max-width:1600px" class="mx-auto px-3 py-3">
+  <div class="flex items-center justify-between mb-3">
+    <div>
+      <h1 class="text-lg font-bold text-white">서울·경기·인천 아파트 단지 검색</h1>
+      <p class="text-xs" style="color:var(--muted)">국토교통부 실거래가 <span id="yearRange">2015-2026</span> | <span id="tc">0</span>개 단지·평형 | <a href="policy.html" style="color:var(--accent)">정책 현황</a></p>
+    </div>
+    <div class="flex gap-2 items-center">
+      <a href="map/" class="pg-btn tab-btn" style="text-decoration:none;color:var(--accent);">지도</a>
+      <a href="compare/" class="pg-btn" style="text-decoration:none;color:var(--muted);">지역 비교</a>
+      <a href="market/" class="pg-btn" style="text-decoration:none;color:var(--muted);">시장 동향</a>
+      <a href="stats/" class="pg-btn" style="text-decoration:none;color:var(--muted);">가격대 통계</a>
+      <a href="div/" class="pg-btn" style="text-decoration:none;color:var(--muted);">배당·소각</a>
+      <a href="trades/" class="pg-btn" style="text-decoration:none;color:var(--muted);">실거래가</a>
+      <a href="calc/" class="pg-btn" style="text-decoration:none;color:var(--muted);">금융계산기</a>
+      <span id="fc" class="text-xs" style="color:var(--muted)">0건</span>
+      <button onclick="setPriceMetricMode('total')" class="pg-btn active" data-price-mode="total" title="가격을 총액 기준으로 표시합니다">총액</button>
+      <button onclick="setPriceMetricMode('pyeong')" class="pg-btn" data-price-mode="pyeong" title="가격을 전용면적 평당가 기준으로 표시합니다">평당가</button>
+      <button onclick="toggleMerged()" class="pg-btn" id="mgBtn" title="같은 단지의 모든 평형을 하나로 합쳐서 봅니다">평형별</button>
+      <label class="history-toggle" title="멸실·재건축된 과거 단지를 목록과 집계에 포함합니다"><input type="checkbox" data-inactive-toggle onchange="toggleInactive(this.checked)"><span>과거 단지 포함</span></label>
+      <button onclick="resetF()" class="pg-btn">초기화</button>
+    </div>
+  </div>
+
+  <div id="complexView">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px">
+      <div><label class="text-xs" style="color:var(--muted)">지역</label><select id="fR" class="fi" onchange="onR()"><option value="">전체</option><option value="1">서울</option><option value="0">경기</option><option value="2">인천</option></select></div>
+      <div><label class="text-xs" style="color:var(--muted)">시/구</label><select id="fG" class="fi" onchange="onGAdd()"><option value="">선택</option></select><div id="fGChips" class="chip-wrap"></div></div>
+      <div><label class="text-xs" style="color:var(--muted)">동</label><select id="fD" class="fi" onchange="af()"><option value="">전체</option></select></div>
+      <div><label class="text-xs" style="color:var(--muted)">단지 검색</label><input id="fS" type="text" class="fi" placeholder="단지명, 평형..." oninput="af()"></div>
+      <div><label class="text-xs" style="color:var(--muted)">평형(평)</label><div class="rg"><input id="aL" type="number" class="fi" placeholder="min" onchange="af()"><span style="color:var(--border)">~</span><input id="aH" type="number" class="fi" placeholder="max" onchange="af()"></div></div>
+      <div><label class="text-xs" style="color:var(--muted)">CAGR(%)</label><div class="rg"><input id="cL" type="number" class="fi" placeholder="min" onchange="af()"><span style="color:var(--border)">~</span><input id="cH" type="number" class="fi" placeholder="max" onchange="af()"></div></div>
+      <div><label class="text-xs" style="color:var(--muted)">MDD(%)</label><div class="rg"><input id="mL" type="number" class="fi" placeholder="min" onchange="af()"><span style="color:var(--border)">~</span><input id="mH" type="number" class="fi" placeholder="max" onchange="af()"></div></div>
+      <div><label class="text-xs" style="color:var(--muted)"><span id="priceFilterLabel">최근가</span><span id="priceFilterUnit" style="margin-left:3px;color:var(--border)">억</span></label><div class="rg"><input id="pL" type="number" class="fi" placeholder="min" onchange="af()"><span style="color:var(--border)">~</span><input id="pH" type="number" class="fi" placeholder="max" onchange="af()"></div></div>
+      <div><label class="text-xs" style="color:var(--muted)">샤프비율</label><div class="rg"><input id="sL" type="number" class="fi" placeholder="min" step="0.1" onchange="af()"><span style="color:var(--border)">~</span><input id="sH" type="number" class="fi" placeholder="max" step="0.1" onchange="af()"></div></div>
+      <div><label class="text-xs" style="color:var(--muted)">세대수</label><div class="rg"><input id="uL" type="number" class="fi" placeholder="min" onchange="af()"><span style="color:var(--border)">~</span><input id="uH" type="number" class="fi" placeholder="max" onchange="af()"></div></div>
+      <div><label class="text-xs" style="color:var(--muted)">준공연도</label><div class="rg"><input id="bL" type="number" class="fi" placeholder="min" onchange="af()"><span style="color:var(--border)">~</span><input id="bH" type="number" class="fi" placeholder="max" onchange="af()"></div></div>
+      <div style="grid-column:span 2"><label class="text-xs" style="color:var(--muted)">수익률 기간</label><div style="display:flex;align-items:center;gap:6px"><select id="ryL" class="fi" style="width:auto" onchange="onReturnRange()"></select><span style="color:var(--border)">→</span><select id="ryH" class="fi" style="width:auto" onchange="onReturnRange()"></select><span id="retLabel" style="font-size:11px;color:var(--accent);font-weight:600;white-space:nowrap"></span></div></div>
+    </div>
+    <button class="filter-toggle-btn" onclick="toggleFilters()" id="filterToggle">필터 더보기 ▼</button>
+  </div>
+
+  <div class="main-layout">
+    <div class="left-col">
+      <div class="tc" id="tableWrap">
+        <table>
+          <thead><tr>
+            <th style="width:30px">#</th>
+            <th onclick="sb('n')" class="text-left">단지명 <span class="sa" data-c="n">▼</span></th>
+            <th onclick="sb('g')" class="text-left">구 <span class="sa" data-c="g">▼</span></th>
+            <th onclick="sb('d')" class="text-left">동 <span class="sa" data-c="d">▼</span></th>
+            <th onclick="sb('a')">면적 <span class="sa" data-c="a">▼</span></th>
+            <th onclick="sb('lp')"><span id="priceColumnLabel">최근가</span> <span class="sa" data-c="lp">▼</span></th>
+            <th onclick="sb('ret')" title="선택 기간의 연평균 복리 수익률: ((종료가/시작가)^(12/개월수)-1)×100" id="thRet">수익률 <span class="sa" data-c="ret">▼</span></th>
+            <th onclick="sb('c')" title="연평균성장률: 첫 거래연도~2025년 기준. 신축일수록 기간이 짧아 높게 나올 수 있음">CAGR <span class="sa" data-c="c">▼</span></th>
+            <th onclick="sb('m')">MDD <span class="sa" data-c="m">▼</span></th>
+            <th onclick="sb('s')">샤프 <span class="sa" data-c="s">▼</span></th>
+            <th onclick="sb('ld')" title="가장 최근 실거래 날짜">최근거래 <span class="sa" data-c="ld">▼</span></th>
+            <th onclick="sb('v')">거래 <span class="sa" data-c="v">▼</span></th>
+            <th onclick="sb('u')">세대 <span class="sa" data-c="u">▼</span></th>
+            <th onclick="sb('ls')" title="등기 대지권 우선, 없으면 건축물대장 기반 추정값">대지지분 <span class="sa" data-c="ls">▼</span></th>
+          </tr></thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+      <div id="mobileCards" style="display:none"></div>
+      <div class="flex items-center justify-between mt-2" style="font-size:11px;color:var(--muted)">
+        <div>페이지당 <select id="ps" class="fi" style="width:60px;display:inline" onchange="cps()"><option value="50">50</option><option value="100" selected>100</option><option value="200">200</option></select></div>
+        <div class="flex items-center gap-2">
+          <button onclick="pp()" class="pg-btn">&#8249; 이전</button>
+          <span id="pi">1/1</span>
+          <button onclick="np()" class="pg-btn">다음 &#8250;</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col" id="dp">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px">
+        <button class="m-detail-back" onclick="cd()">‹ 목록으로 돌아가기</button>
+        <div class="flex items-start justify-between mb-2">
+          <div><h2 id="dn" class="text-sm font-bold text-white"></h2><p id="dl" class="text-xs" style="color:var(--muted);margin-top:2px"></p></div>
+          <button onclick="cd()" style="color:var(--muted);font-size:16px;cursor:pointer;background:none;border:none">&#10005;</button>
+        </div>
+        <div id="lifecycleInfo" class="lifecycle-info" style="display:none"></div>
+        <a id="detailMapLink" class="pg-btn" style="display:inline-block;margin-bottom:10px;color:var(--accent)" href="map/">지도에서 보기 ↗</a>
+        <div id="areaTabs" class="area-tabs"></div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:12px" id="metrics"></div>
+        <div id="chartTabWrap" style="display:none;margin-bottom:4px">
+          <button class="cmp-sub-tab active" id="chtYear" onclick="switchChartTab('year')">연도별</button>
+          <button class="cmp-sub-tab" id="chtMonth" onclick="switchChartTab('month')">월별</button>
+        </div>
+        <div style="height:220px;margin-bottom:12px"><canvas id="chart"></canvas></div>
+        <div id="mapWrap"><div id="vmap"></div><button class="map-expand-btn" onclick="openMapModal()" title="지도 크게 보기">&#x26F6;</button></div>
+        <div><h3 class="text-xs font-medium" style="color:var(--muted);margin-bottom:6px">연도별 가격 (클릭하면 거래 내역)</h3><div id="yp" style="font-size:11px"></div></div>
+        <div id="rental-link" style="margin-top:20px"></div>
+        <div id="apt-comments" style="border-top:1px solid var(--border);margin-top:24px;padding-top:8px;padding-bottom:16px;"></div>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /complexView -->
+
+  <!-- 콘텐츠 섹션: 분석 방법론 및 지표 설명 (AdSense 정책 준수용 에디토리얼 콘텐츠) -->
+  <div style="margin-top:24px;border-top:1px solid var(--border);padding-top:20px;">
+    <h2 class="text-sm font-bold text-white" style="margin-bottom:12px;">분석 방법론 및 투자 지표 안내</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:16px;">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;">
+        <h3 style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px;">CAGR (연평균성장률)</h3>
+        <p style="font-size:11px;color:var(--muted);line-height:1.6;">2015년부터 2025년까지 아파트 가격의 연평균 복리 성장률입니다. (최종가/초기가)^(1/기간)-1 공식으로 산출하며, 최소 3개년 이상 거래 데이터가 있는 단지만 계산합니다. 장기 투자 수익률의 핵심 지표입니다.</p>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;">
+        <h3 style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px;">MDD (최대낙폭)</h3>
+        <p style="font-size:11px;color:var(--muted);line-height:1.6;">연간 평균 거래가 기준으로 고점 대비 최대 하락폭을 측정합니다. 투자 위험도를 판단하는 핵심 지표로, MDD가 작을수록 가격 방어력이 우수한 단지입니다. 2022~2023년 하락장에서의 낙폭이 주로 반영됩니다.</p>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;">
+        <h3 style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px;">샤프비율 (위험조정수익)</h3>
+        <p style="font-size:11px;color:var(--muted);line-height:1.6;">CAGR을 연간 수익률의 표준편차로 나눈 값으로, 변동성 대비 수익률의 효율성을 나타냅니다. 샤프비율이 높을수록 리스크 대비 안정적인 수익을 제공하는 단지입니다. 일반적으로 1.0 이상이면 우수한 투자처로 평가됩니다.</p>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;">
+        <h3 style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px;">26년 모멘텀</h3>
+        <p style="font-size:11px;color:var(--muted);line-height:1.6;">2026년 1분기 거래가를 2025년 연평균가와 비교한 단기 가격 추세입니다. 양수이면 최근 가격이 상승 중이며, 음수이면 하락 추세에 있음을 의미합니다. 단기 투자 타이밍 판단에 활용할 수 있습니다.</p>
+      </div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:12px;">
+      <h3 style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px;">데이터 출처 및 활용 안내</h3>
+      <p style="font-size:11px;color:var(--muted);line-height:1.6;">본 스크리너는 국토교통부 실거래가 공개시스템의 공식 데이터를 기반으로 합니다. 서울 및 경기도 아파트의 2006년부터 2026년 1분기까지 약 250만 건의 실거래 기록을 분석하여 투자 지표를 산출했습니다. 모든 가격은 전용면적 기준 평균 거래가(억원)이며, 연도별 거래 건수가 충분하지 않은 경우 일부 지표가 표시되지 않을 수 있습니다. 본 정보는 투자 판단의 참고 자료로만 활용하시고, 실제 투자 결정 시에는 반드시 전문가 상담 및 현장 실사를 병행하시기 바랍니다.</p>
+    </div>
+  </div>
+
+  <div class="footer-disclaimer">본 서비스에서 제공하는 정보는 법적인 효력이 없으므로 참고용으로만 활용하시기 바랍니다. | 데이터 출처: 국토교통부 실거래가 공개시스템 | &copy; 2026</div>
+</div>
+
+<!-- 거래 드릴다운 모달 -->
+<div id="txModal" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeTxModal()">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div>
+        <h3 id="txTitle" class="text-sm font-bold text-white"></h3>
+        <p id="txSubtitle" class="text-xs" style="color:var(--muted);margin-top:2px"></p>
+      </div>
+      <button onclick="closeTxModal()" style="color:var(--muted);font-size:18px;cursor:pointer;background:none;border:none">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <div id="txSummary" class="tx-summary"></div>
+      <div id="txMonthTabs" class="month-tabs"></div>
+      <div id="txTableWrap"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 지도 확대 모달 -->
+<div id="mapModal" class="map-modal" style="display:none" onclick="if(event.target===this)closeMapModal()">
+  <div class="map-modal-card">
+    <div class="map-modal-header">
+      <h3 id="mapModalTitle" class="text-sm font-bold text-white"></h3>
+      <button onclick="closeMapModal()" style="color:var(--muted);font-size:18px;cursor:pointer;background:none;border:none">&#10005;</button>
+    </div>
+    <div class="map-modal-body"><div id="vmapBig"></div></div>
+  </div>
+</div>
+
+<script>window.APT_ASSET_VERSION='20260907-parcel-index-v2';</script>
+<script src="js/map-services.js?v=20260908-map1"></script>
+<script src="/js/verified-data-cache.js?v=20260921-shared1"></script>
+<script src="/js/home-search-model.js?v=20260922-home1"></script>
+<script src="/js/home-search-data.js?v=20260922-home1"></script>
+<script src="/js/home-search-view.js?v=20260922-home1"></script>
+<script src="js/main-app.js?v=20260922-home1"></script>
+<script src="js/auth-client.js"></script>
+<script src="js/comments.js"></script>
+<footer style="text-align:center;padding:20px"><a href="/privacy.html" style="color:var(--accent)">개인정보처리방침 · nodostream.com</a></footer>
+</body>
+</html>

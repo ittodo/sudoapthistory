@@ -1,0 +1,101 @@
+{
+  "annual": [
+    {
+      "year": "2024",
+      "stac_yymm": "202412",
+      "revenue": 43,
+      "operating_profit": -44,
+      "net_income": -107,
+      "op_margin": -102.32558139534885
+    },
+    {
+      "year": "2023",
+      "stac_yymm": "202312",
+      "revenue": 16,
+      "operating_profit": -30,
+      "net_income": -139,
+      "op_margin": -187.5
+    },
+    {
+      "year": "2022",
+      "stac_yymm": "202212",
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null
+    }
+  ],
+  "name": "나라스페이스테크놀로지",
+  "quarterly": [
+    {
+      "period": "2026Q3",
+      "stac_yymm": "202609",
+      "fiscal_year_end": "202612",
+      "fiscal_quarter": 3,
+      "revenue": 34.47038114,
+      "operating_profit": -32.17778442,
+      "net_income": -29.46074182,
+      "op_margin": -93.34908218540225,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2024Q4",
+      "stac_yymm": "202412",
+      "fiscal_year_end": "202412",
+      "fiscal_quarter": 4,
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2023Q4",
+      "stac_yymm": "202312",
+      "fiscal_year_end": "202312",
+      "fiscal_quarter": 4,
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2022.12 (회계기간 미확인)",
+      "stac_yymm": "202212",
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    }
+  ],
+  "ratios": {
+    "eps": -1194,
+    "bps": -4583
+  },
+  "ticker": "478340",
+  "warnings": [
+    {
+      "ticker": "478340",
+      "reason": "ambiguous_fiscal_period",
+      "periods": [
+        "202212",
+        "202312",
+        "202412"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "annual": [
+    {
+      "year": "2024",
+      "stac_yymm": "202412",
+      "revenue": 72,
+      "operating_profit": -157,
+      "net_income": -152,
+      "op_margin": -218.05555555555554
+    },
+    {
+      "year": "2023",
+      "stac_yymm": "202312",
+      "revenue": 105,
+      "operating_profit": -118,
+      "net_income": -51,
+      "op_margin": -112.38095238095238
+    },
+    {
+      "year": "2022",
+      "stac_yymm": "202212",
+      "revenue": 74,
+      "operating_profit": -93,
+      "net_income": -456,
+      "op_margin": -125.67567567567568
+    },
+    {
+      "year": "2021",
+      "stac_yymm": "202112",
+      "revenue": 39,
+      "operating_profit": -25,
+      "net_income": -66,
+      "op_margin": -64.1025641025641
+    },
+    {
+      "year": "2020",
+      "stac_yymm": "202012",
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null
+    }
+  ],
+  "name": "이엔셀",
+  "quarterly": [
+    {
+      "period": "2026Q3",
+      "stac_yymm": "202609",
+      "fiscal_year_end": "202612",
+      "fiscal_quarter": 3,
+      "revenue": 17.11536532,
+      "operating_profit": -50.20271767,
+      "net_income": -57.81263422,
+      "op_margin": -293.31957998779075,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2024Q4",
+      "stac_yymm": "202412",
+      "fiscal_year_end": "202412",
+      "fiscal_quarter": 4,
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2023Q4",
+      "stac_yymm": "202312",
+      "fiscal_year_end": "202312",
+      "fiscal_quarter": 4,
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2022Q4",
+      "stac_yymm": "202212",
+      "fiscal_year_end": "202212",
+      "fiscal_quarter": 4,
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2021Q4",
+      "stac_yymm": "202112",
+      "fiscal_year_end": "202112",
+      "fiscal_quarter": 4,
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2020.12 (회계기간 미확인)",
+      "stac_yymm": "202012",
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    }
+  ],
+  "ratios": {
+    "roe": -35.3,
+    "eps": -1598,
+    "bps": 4474,
+    "debt_ratio": 15.73
+  },
+  "ticker": "456070",
+  "warnings": [
+    {
+      "ticker": "456070",
+      "reason": "ambiguous_fiscal_period",
+      "periods": [
+        "202012",
+        "202112",
+        "202212",
+        "202312",
+        "202412"
+      ]
+    }
+  ]
+}

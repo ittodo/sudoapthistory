@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>부동산 금융 계산기 — 대출이자·전월세전환·기회비용</title>
+<meta name="description" content="부동산 대출이자 계산기, 전월세 전환율 계산기, 매매·전세·월세 기회비용 비교 계산기. 원리금균등·원금균등·만기일시 상환방식 지원.">
+<link rel="canonical" href="https://nodostream.com/calc/">
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {       --dn: #3b82f6; --accent: #3b82f6; --green: #10b981; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); font-size: 13px; }
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .pg-btn { padding: 4px 10px; border: 1px solid var(--border); border-radius: 4px; background: transparent; color: var(--muted); cursor: pointer; font-size: 11px; text-decoration: none; display: inline-block; }
+  .pg-btn:hover { border-color: var(--muted); color: var(--text); }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .card-title .badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
+
+  .fi { background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 7px 10px; font-size: 13px; width: 100%; }
+  .fi:focus { outline: none; border-color: var(--accent); }
+  .fi[readonly] { opacity: 0.5; cursor: not-allowed; }
+  select.fi { cursor: pointer; }
+
+  .label { font-size: 11px; color: var(--muted); margin-bottom: 4px; display: block; }
+  .amount-hint { font-size: 10px; color: var(--accent); margin-top: 3px; min-height: 14px; letter-spacing: -0.2px; }
+
+  .grid-inputs { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+  .grid-inputs-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-inputs-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+  .result-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  .result-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--card); font-size: 13px; }
+  .result-row:last-child { border-bottom: none; }
+  .result-row .lbl { color: var(--muted); }
+  .result-row .val { font-weight: 600; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .stat-item { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
+  .stat-item .s-label { font-size: 10px; color: var(--muted); margin-bottom: 4px; }
+  .stat-item .s-value { font-size: 17px; font-weight: 700; }
+
+  .btn { padding: 8px 20px; border-radius: 6px; border: none; cursor: pointer; font-size: 13px; font-weight: 600; transition: all .15s; }
+  .btn-primary { background: var(--accent); color: var(--text); }
+  .btn-primary:hover { background: #2563eb; }
+  .btn-secondary { background: var(--card); border: 1px solid var(--border); color: var(--muted); }
+  .btn-secondary:hover { border-color: var(--muted); color: var(--text); }
+
+  .tab-row { display: flex; gap: 2px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 3px; width: fit-content; margin-bottom: 14px; }
+  .tab-btn { padding: 5px 14px; border-radius: 6px; border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 600; transition: all .15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { background: var(--accent); color: var(--text); }
+
+  .section-header { font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: .5px; }
+
+  .highlight { color: #fbbf24; font-weight: 700; }
+  .highlight-green { color: var(--green); font-weight: 700; }
+  .highlight-blue { color: var(--accent); font-weight: 700; }
+  .highlight-red { color: #f87171; font-weight: 700; }
+
+  .canvas-wrap { position: relative; height: 260px; margin-top: 14px; }
+  .canvas-wrap-lg { position: relative; height: 320px; margin-top: 14px; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+
+  .info-box { background: rgba(59,130,246,.08); border: 1px solid rgba(59,130,246,.2); border-radius: 6px; padding: 10px 12px; font-size: 12px; color: var(--accent); margin-bottom: 12px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+  .scenario-card { border: 2px solid var(--border); border-radius: 10px; padding: 14px; }
+  .scenario-card.best { border-color: var(--green); background: rgba(16,185,129,.05); }
+
+  .repay-table { width: 100%; border-collapse: collapse; font-size: 11px; max-height: 240px; overflow-y: auto; display: block; }
+  .repay-table thead th { position: sticky; top: 0; background: var(--surface); padding: 6px 8px; font-size: 10px; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .repay-table tbody td { padding: 4px 8px; border-bottom: 1px solid var(--card); white-space: nowrap; }
+  .repay-table tbody tr:hover { background: rgba(59,130,246,.06); }
+
+  .toggle-section { cursor: pointer; user-select: none; }
+  .toggle-section:hover { color: var(--text); }
+
+  @media (max-width: 768px) {
+    .two-col, .three-col { grid-template-columns: 1fr; }
+    .grid-inputs-3 { grid-template-columns: 1fr 1fr; }
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .canvas-wrap { height: 200px; }
+    .canvas-wrap-lg { height: 250px; }
+  }
+  @media (max-width: 480px) {
+    .grid-inputs-2, .grid-inputs-3 { grid-template-columns: 1fr; }
+    .tab-btn { padding: 5px 10px; font-size: 11px; }
+  }
+</style>
+<script src="/js/site-theme.js"></script>
+<link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/responsive.css">
+<script src="/js/apartment-links.js"></script>
+<script defer src="/js/site-shell.js"></script>
+<script defer src="/js/page-analytics.js"></script></head>
+<body>
+<div style="max-width:1200px" class="mx-auto px-3 py-3">
+
+  <!-- 헤더 -->
+  <div class="flex items-center justify-between mb-4">
+    <div>
+      <h1 class="text-lg font-bold text-white">부동산 금융 계산기</h1>
+      <p class="text-xs" style="color:var(--muted)">대출이자 · 전월세 전환 · 기회비용 비교</p>
+    </div>
+    <div class="flex gap-2 items-center">
+      <a href="/calc/savings.html" class="pg-btn">예적금 계산기</a>
+      <a href="/" class="pg-btn">← 메인으로</a>
+    </div>
+  </div>
+
+  <!-- 공통 입력 -->
+  <div class="card">
+    <div class="card-title">
+      공통 입력
+      <span style="font-size:11px;color:var(--muted);font-weight:400">아래 섹션들에서 공통으로 사용됩니다</span>
+    </div>
+    <div class="grid-inputs">
+      <div>
+        <label class="label">매매가 (만원)</label>
+        <input type="text" id="g_price" class="fi" placeholder="예: 80,000" value="80,000" oninput="fmtInput(this);syncCommon()">
+        <div class="amount-hint"></div>
+      </div>
+      <div>
+        <label class="label">전세보증금 (만원)</label>
+        <input type="text" id="g_jeonse" class="fi" placeholder="예: 50,000" value="50,000" oninput="fmtInput(this);syncCommon()">
+        <div class="amount-hint"></div>
+      </div>
+      <div>
+        <label class="label">월세보증금 (만원)</label>
+        <input type="text" id="g_wolse_dep" class="fi" placeholder="예: 5,000" value="5,000" oninput="fmtInput(this);syncCommon()">
+        <div class="amount-hint"></div>
+      </div>
+      <div>
+        <label class="label">월세 (만원/월)</label>
+        <input type="text" id="g_wolse" class="fi" placeholder="예: 120" value="120" oninput="fmtInput(this);syncCommon()">
+        <div class="amount-hint"></div>
+      </div>
+      <div>
+        <label class="label">자기자본 (만원)</label>
+        <input type="text" id="g_equity" class="fi" placeholder="예: 30,000" value="30,000" oninput="fmtInput(this);syncCommon()">
+        <div class="amount-hint"></div>
+      </div>
+      <div>
+        <label class="label">월 소득 (만원)</label>
+        <input type="text" id="g_income" class="fi" placeholder="예: 400" value="400" oninput="fmtInput(this);syncCommon()">
+        <div class="amount-hint"></div>
+      </div>
+      <div>
+        <label class="label">소득 증가율 (%/년)</label>
+        <input type="number" id="g_income_growth" class="fi" value="3.0" step="0.1" oninput="syncCommon()">
+      </div>
+      <div>
+        <label class="label">월 소비·생활비 (만원)</label>
+        <input type="text" id="g_consume" class="fi" placeholder="예: 200" value="200" oninput="fmtInput(this);syncCommon()">
+        <div class="amount-hint"></div>
+      </div>
+      <div>
+        <label class="label">소비 증가율 (%/년)</label>
+        <input type="number" id="g_consume_growth" class="fi" value="3.0" step="0.1" oninput="syncCommon()">
+      </div>
+    </div>
+  </div>
+
+  <!-- 섹션 1: 대출이자 계산기 -->
+  <div class="card" id="sec-loan">
+    <div class="card-title">
+      <span style="background:rgba(59,130,246,.2);color:var(--accent);padding:2px 8px;border-radius:4px;font-size:12px">1</span>
+      대출이자 계산기
+    </div>
+
+    <div class="grid-inputs" style="margin-bottom:14px">
+      <div>
+        <label class="label">대출 기준</label>
+        <select id="l_base" class="fi" onchange="updateLoanBase()">
+          <option value="buy">매매가 기준</option>
+          <option value="jeonse">전세가 기준</option>
+          <option value="custom">직접 입력</option>
+        </select>
+      </div>
+      <div>
+        <label class="label">대출금액 (만원)</label>
+        <input type="text" id="l_amount" class="fi" value="50,000" oninput="fmtInput(this)">
+        <div class="amount-hint"></div>
+      </div>
+      <div>
+        <label class="label">금리 (%)</label>
+        <input type="number" id="l_rate" class="fi" value="3.5" step="0.1" min="0" max="30">
+      </div>
+      <div>
+        <label class="label">대출기간 (년)</label>
+        <input type="number" id="l_years" class="fi" value="30" min="1" max="50">
+      </div>
+      <div>
+        <label class="label">상환방식</label>
+        <select id="l_type" class="fi">
+          <option value="equal_payment">원리금균등</option>
+          <option value="equal_principal">원금균등</option>
+          <option value="bullet">만기일시</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="calcLoan()">계산하기</button>
+
+    <div id="loan-result" style="display:none;margin-top:16px">
+      <div class="stat-grid" id="loan-stats"></div>
+      <div class="two-col">
+        <div>
+          <div class="section-header">연도별 상환 요약</div>
+          <div class="canvas-wrap"><canvas id="loanChart"></canvas></div>
+        </div>
+        <div>
+          <div class="section-header">월별 상환 스케줄 <span style="font-size:11px;color:var(--muted);font-weight:400">(처음 24개월)</span></div>
+          <table class="repay-table" id="repayTable">
+            <thead><tr>
+              <th>월차</th><th>납입원금</th><th>이자</th><th>월납입액</th><th>잔여원금</th>
+            </tr></thead>
+            <tbody id="repayBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 중도상환 시뮬레이션 -->
+      <hr class="divider">
+      <div class="section-header toggle-section" onclick="toggleEl('prepay-section')">중도상환 시뮬레이션 ▾</div>
+      <div id="prepay-section" style="margin-top:10px">
+        <div class="info-box">n년차에 목돈을 상환하면 이자가 얼마나 절감되는지 계산합니다.</div>
+        <div class="grid-inputs-3" style="margin-bottom:10px">
+          <div>
+            <label class="label">상환 시점 (n년차)</label>
+            <input type="number" id="pp_year" class="fi" value="5" min="1">
+          </div>
+          <div>
+            <label class="label">중도상환금액 (만원)</label>
+            <input type="text" id="pp_amount" class="fi" value="10,000" oninput="fmtInput(this)">
+            <div class="amount-hint"></div>
+          </div>
+          <div style="display:flex;align-items:flex-end">
+            <button class="btn btn-secondary" style="width:100%" onclick="calcPrepay()">시뮬레이션</button>
+          </div>
+        </div>
+        <div id="prepay-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 섹션 2: 전월세 전환 -->
+  <div class="card" id="sec-conv">
+    <div class="card-title">
+      <span style="background:rgba(16,185,129,.2);color:#34d399;padding:2px 8px;border-radius:4px;font-size:12px">2</span>
+      전월세 전환 계산기
+    </div>
+
+    <div class="tab-row" id="conv-tabs">
+      <button class="tab-btn active" onclick="switchConvTab('j2w')">전세 → 월세</button>
+      <button class="tab-btn" onclick="switchConvTab('w2j')">월세 → 전세</button>
+      <button class="tab-btn" onclick="switchConvTab('compare')">전세대출 vs 월세</button>
+    </div>
+
+    <!-- 전세→월세 -->
+    <div id="conv-j2w">
+      <div class="info-box">전월세전환율 = (연간 임대료 / 보증금차액) × 100. 법정상한 = 기준금리 + 2%</div>
+      <div class="grid-inputs-3" style="margin-bottom:14px">
+        <div>
+          <label class="label">전세보증금 (만원)</label>
+          <input type="text" id="c1_jeonse" class="fi" oninput="fmtInput(this)" data-sync="g_jeonse" value="">
+          <div class="amount-hint"></div>
+        </div>
+        <div>
+          <label class="label">전환 시 보증금 (만원)</label>
+          <input type="text" id="c1_new_dep" class="fi" oninput="fmtInput(this)" data-sync="g_wolse_dep" value="5,000">
+          <div class="amount-hint"></div>
+        </div>
+        <div>
+          <label class="label">전월세전환율 (%)</label>
+          <input type="number" id="c1_rate" class="fi" value="5.0" step="0.1">
+        </div>
+      </div>
+      <div class="grid-inputs-3" style="margin-bottom:14px">
+        <div>
+          <label class="label">기준금리 (%)</label>
+          <input type="number" id="c1_base_rate" class="fi" value="3.0" step="0.1">
+        </div>
+        <div style="display:flex;align-items:flex-end">
+          <button class="btn btn-primary" style="width:100%" onclick="calcJ2W()">계산하기</button>
+        </div>
+      </div>
+      <div id="c1-result"></div>
+    </div>
+
+    <!-- 월세→전세 -->
+    <div id="conv-w2j" style="display:none">
+      <div class="grid-inputs-3" style="margin-bottom:14px">
+        <div>
+          <label class="label">월세보증금 (만원)</label>
+          <input type="text" id="c2_dep" class="fi" oninput="fmtInput(this)" data-sync="g_wolse_dep" value="">
+          <div class="amount-hint"></div>
+        </div>
+        <div>
+          <label class="label">월세 (만원/월)</label>
+          <input type="text" id="c2_rent" class="fi" oninput="fmtInput(this)" data-sync="g_wolse" value="">
+          <div class="amount-hint"></div>
+        </div>
+        <div>
+          <label class="label">전월세전환율 (%)</label>
+          <input type="number" id="c2_rate" class="fi" value="5.0" step="0.1">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="calcW2J()">계산하기</button>
+      <div id="c2-result" style="margin-top:12px"></div>
+    </div>
+
+    <!-- 전세대출 vs 월세 -->
+    <div id="conv-compare" style="display:none">
+      <div class="info-box">전세대출로 전세에 거주하는 비용과 월세로 거주하는 비용을 비교합니다.</div>
+      <div class="grid-inputs" style="margin-bottom:14px">
+        <div>
+          <label class="label">전세보증금 (만원)</label>
+          <input type="text" id="c3_jeonse" class="fi" oninput="fmtInput(this)" data-sync="g_jeonse" value="">
+          <div class="amount-hint"></div>
+        </div>
+        <div>
+          <label class="label">자기자본 (만원)</label>
+          <input type="text" id="c3_equity" class="fi" oninput="fmtInput(this)" data-sync="g_equity" value="">
+          <div class="amount-hint"></div>
+        </div>
+        <div>
+          <label class="label">전세대출 금리 (%)</label>
+          <input type="number" id="c3_rate" class="fi" value="3.5" step="0.1">
+        </div>
+        <div>
+          <label class="label">월세보증금 (만원)</label>
+          <input type="text" id="c3_w_dep" class="fi" oninput="fmtInput(this)" data-sync="g_wolse_dep" value="">
+          <div class="amount-hint"></div>
+        </div>
+        <div>
+          <label class="label">월세 (만원/월)</label>
+          <input type="text" id="c3_w_rent" class="fi" oninput="fmtInput(this)" data-sync="g_wolse" value="">
+          <div class="amount-hint"></div>
+        </div>
+        <div>
+          <label class="label">비교 기간 (년)</label>
+          <input type="number" id="c3_years" class="fi" value="2" min="1" max="10">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="calcCompare()">비교하기</button>
+      <div id="c3-result" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <!-- 섹션 3: 기회비용 종합 비교 -->
+  <div class="card" id="sec-opp">
+    <div class="card-title">
+      <span style="background:rgba(251,191,36,.2);color:#fbbf24;padding:2px 8px;border-radius:4px;font-size:12px">3</span>
+      기회비용 종합 비교
+    </div>
+    <div class="info-box">매매 / 전세 / 월세 시나리오별 n년 후 순자산을 비교합니다.</div>
+
+    <div class="grid-inputs" style="margin-bottom:14px">
+      <div>
+        <label class="label">예상 집값상승률 (%/년)</label>
+        <input type="number" id="o_price_growth" class="fi" value="5.5" step="0.1">
+        <div style="font-size:10px;color:var(--border);margin-top:3px">서울 5.5% / 경기 3.3% / 인천 2.7% / 전국 2.4%<br><span style="color:var(--border)">10년 연평균 CAGR · KB부동산 2015–2025</span></div>
+      </div>
+      <div>
+        <label class="label">투자수익률 (%/년)</label>
+        <input type="number" id="o_invest_return" class="fi" value="5.0" step="0.1">
+      </div>
+      <div>
+        <label class="label">거주기간 (년)</label>
+        <input type="number" id="o_years" class="fi" value="10" min="1" max="30">
+      </div>
+      <div>
+        <label class="label">전세대출 금리 (%)</label>
+        <input type="number" id="o_jloan_rate" class="fi" value="3.5" step="0.1">
+      </div>
+      <div>
+        <label class="label">매매대출 금리 (%)</label>
+        <input type="number" id="o_bloan_rate" class="fi" value="4.0" step="0.1">
+      </div>
+    </div>
+
+    <!-- 세금 설정 -->
+    <div style="margin-bottom:12px;padding:12px;background:rgba(251,191,36,.05);border:1px solid rgba(251,191,36,.2);border-radius:8px">
+      <div style="font-size:11px;font-weight:700;color:#fbbf24;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">세금 설정</div>
+      <div class="grid-inputs" style="margin-bottom:10px">
+        <div>
+          <label class="label">공시가격현실화율 (%)</label>
+          <input type="number" id="o_official_ratio" class="fi" value="60" step="1" min="30" max="100">
+          <div style="font-size:10px;color:var(--border);margin-top:3px">기본 60% (2024 기준)</div>
+        </div>
+        <div>
+          <label class="label">실거주 기간 (년, 양도세용)</label>
+          <input type="number" id="o_residency_years" class="fi" value="10" min="0" max="30">
+          <div style="font-size:10px;color:var(--border);margin-top:3px">장기보유특별공제 거주분 산정</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:20px;flex-wrap:wrap">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;color:var(--muted)">
+          <input type="checkbox" id="o_apply_tax" checked style="width:14px;height:14px;cursor:pointer">
+          세금 반영 (취득세·재산세·양도세)
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;color:var(--muted)">
+          <input type="checkbox" id="o_invest_tax" style="width:14px;height:14px;cursor:pointer">
+          투자수익 과세 15.4% (전세·월세)
+        </label>
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;color:var(--muted)">
+        <input type="checkbox" id="o_extra_invest" style="width:14px;height:14px;cursor:pointer">
+        여유자금 투자 반영
+        <span style="color:var(--muted);font-size:11px">(가처분소득 = 소득 - 소비 - 주거비를 매달 투자풀에 적립)</span>
+      </label>
+    </div>
+
+    <button class="btn btn-primary" onclick="calcOpportunity()">비교 계산</button>
+
+    <div id="opp-result" style="display:none;margin-top:16px">
+      <div class="three-col" id="opp-scenarios" style="margin-bottom:16px"></div>
+      <div class="canvas-wrap-lg"><canvas id="oppChart"></canvas></div>
+      <div id="opp-burden" style="margin-top:16px">
+        <div class="section-header">소득 대비 주거비 부담률 (%)</div>
+        <div class="canvas-wrap"><canvas id="oppBurdenChart"></canvas></div>
+      </div>
+      <div id="opp-breakeven" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <div style="text-align:center;padding:12px;font-size:11px;color:var(--border);border-top:1px solid var(--border);margin-top:8px">
+    본 계산기는 참고용이며 실제 금융 조건과 다를 수 있습니다. 투자 결정 전 전문가와 상담하세요.
+  </div>
+</div>
+
+<script>
+// ─── 유틸 ───────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('ko-KR');
+const fmtD = n => n.toFixed(1);
+const raw = id => parseInt($(id).value.replace(/,/g, '') || '0');
+const rawF = id => parseFloat($(id).value || '0');
+
+function toKoreanAmount(만원) {
+  if (!만원 || 만원 <= 0) return '';
+  const 억 = Math.floor(만원 / 10000);
+  const 나머지 = 만원 % 10000;
+  let result = '';
+  if (억 > 0) result += 억 + '억';
+  if (나머지 > 0) {
+    if (억 > 0) result += ' ';
+    result += 나머지.toLocaleString('ko-KR') + '만';
+  }
+  return result;
+}
+
+function updateHint(el, 만원) {
+  const hint = el.parentElement.querySelector('.amount-hint');
+  if (hint) hint.textContent = 만원 > 0 ? toKoreanAmount(만원) : '';
+}
+
+function fmtInput(el) {
+  const rawVal = el.value.replace(/[^0-9]/g, '');
+  if (!rawVal) { el.value = ''; updateHint(el, 0); return; }
+  const num = parseInt(rawVal);
+  el.value = num.toLocaleString('ko-KR');
+  updateHint(el, num);
+
+  // 역방향 동기화: data-sync 속성이 있으면 공통 입력도 업데이트
+  const syncTarget = el.dataset.sync;
+  if (syncTarget) {
+    const target = $(syncTarget);
+    if (target) {
+      target.value = el.value;
+      updateHint(target, num);
+      saveCommon();
+    }
+  }
+}
+
+// ─── localStorage ────────────────────────────────────────
+const COMMON_KEYS = ['g_price', 'g_jeonse', 'g_wolse_dep', 'g_wolse', 'g_equity', 'g_income', 'g_income_growth', 'g_consume', 'g_consume_growth'];
+const LOAN_KEYS   = ['l_base', 'l_amount', 'l_rate', 'l_years', 'l_type'];
+const CONV_KEYS   = ['c1_rate', 'c1_base_rate', 'c2_rate', 'c3_rate', 'c3_years'];
+const OPP_KEYS    = ['o_price_growth', 'o_invest_return', 'o_years', 'o_jloan_rate', 'o_bloan_rate', 'o_official_ratio', 'o_residency_years'];
+
+function saveGroup(lsKey, ids) {
+  const data = {};
+  ids.forEach(k => { const el = $(k); if (el) data[k] = el.value; });
+  localStorage.setItem(lsKey, JSON.stringify(data));
+}
+
+function loadGroup(lsKey, ids) {
+  try {
+    const data = JSON.parse(localStorage.getItem(lsKey) || '{}');
+    ids.forEach(k => {
+      if (!data[k]) return;
+      const el = $(k);
+      if (!el) return;
+      el.value = data[k];
+      if (el.type !== 'number' && el.tagName !== 'SELECT') {
+        const num = parseInt(data[k].replace(/,/g, '') || '0');
+        updateHint(el, num);
+      }
+    });
+  } catch(e) {}
+}
+
+function saveCommon() {
+  const data = {};
+  COMMON_KEYS.forEach(k => { data[k] = $(k).value; });
+  localStorage.setItem('calc_common', JSON.stringify(data));
+}
+
+function loadCommon() {
+  try {
+    const data = JSON.parse(localStorage.getItem('calc_common') || '{}');
+    COMMON_KEYS.forEach(k => {
+      if (data[k]) {
+        $(k).value = data[k];
+        const num = parseInt(data[k].replace(/,/g, '') || '0');
+        updateHint($(k), num);
+      }
+    });
+  } catch(e) {}
+}
+
+function syncCommon() {
+  const price = raw('g_price'), jeonse = raw('g_jeonse'), equity = raw('g_equity');
+  const wDep = raw('g_wolse_dep'), wolse = raw('g_wolse');
+
+  saveCommon();
+
+  // 대출기준 업데이트
+  updateLoanBase();
+
+  // 전월세 입력 동기화 (항상 업데이트)
+  const fields = {
+    'c1_jeonse': jeonse, 'c1_new_dep': wDep,
+    'c2_dep': wDep, 'c2_rent': wolse,
+    'c3_jeonse': jeonse, 'c3_equity': equity,
+    'c3_w_dep': wDep, 'c3_w_rent': wolse
+  };
+  Object.entries(fields).forEach(([id, val]) => {
+    const el = $(id);
+    el.value = val > 0 ? val.toLocaleString('ko-KR') : '';
+    updateHint(el, val);
+  });
+}
+
+function updateLoanBase() {
+  const base = $('l_base').value;
+  const price = raw('g_price'), jeonse = raw('g_jeonse'), equity = raw('g_equity');
+  if (base === 'buy') {
+    const amt = Math.max(0, price - equity);
+    $('l_amount').value = amt.toLocaleString('ko-KR');
+    updateHint($('l_amount'), amt);
+    $('l_amount').readOnly = true;
+  } else if (base === 'jeonse') {
+    const amt = Math.max(0, jeonse - equity);
+    $('l_amount').value = amt.toLocaleString('ko-KR');
+    updateHint($('l_amount'), amt);
+    $('l_amount').readOnly = true;
+  } else {
+    $('l_amount').readOnly = false;
+  }
+}
+
+function toggleEl(id) {
+  const el = $(id);
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+// ─── 차트 관리 ────────────────────────────────────────────
+let charts = {};
+function destroyChart(id) {
+  if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+}
+
+const CHART_DEFAULTS = {
+  color: 'var(--text)',
+  plugins: {
+    legend: { labels: { color: 'var(--muted)', font: { size: 11 } } },
+    tooltip: { backgroundColor: 'var(--card)', titleColor: 'var(--text)', bodyColor: 'var(--muted)', borderColor: 'var(--border)', borderWidth: 1 }
+  },
+  scales: {
+    x: { ticks: { color: 'var(--muted)', font: { size: 10 } }, grid: { color: 'var(--card)' } },
+    y: { ticks: { color: 'var(--muted)', font: { size: 10 } }, grid: { color: 'var(--card)' } }
+  }
+};
+
+// ─── 섹션 1: 대출이자 ─────────────────────────────────────
+function calcLoan() {
+  const P = raw('l_amount');
+  const r = rawF('l_rate') / 100 / 12;
+  const n = Math.round(rawF('l_years') * 12);
+  const type = $('l_type').value;
+
+  if (!Number.isFinite(P) || P < 0 || !Number.isFinite(r) || r < 0 || n <= 0 || n > 1200) { alert('대출금액·금리·기간을 확인하세요.'); return; }
+
+  let schedule = [];
+
+  if (type === 'equal_payment') {
+    const monthly = r > 0 ? P * r * Math.pow(1+r,n) / (Math.pow(1+r,n)-1) : P/n;
+    let bal = P;
+    for (let i = 1; i <= n; i++) {
+      const interest = bal * r;
+      const principal = monthly - interest;
+      bal -= principal;
+      schedule.push({ m: i, principal, interest, payment: monthly, balance: Math.max(0, bal) });
+    }
+  } else if (type === 'equal_principal') {
+    const monthPrincipal = P / n;
+    let bal = P;
+    for (let i = 1; i <= n; i++) {
+      const interest = bal * r;
+      const payment = monthPrincipal + interest;
+      bal -= monthPrincipal;
+      schedule.push({ m: i, principal: monthPrincipal, interest, payment, balance: Math.max(0, bal) });
+    }
+  } else {
+    const interest = P * r;
+    for (let i = 1; i <= n; i++) {
+      const principal = i === n ? P : 0;
+      const payment = i === n ? P + interest : interest;
+      schedule.push({ m: i, principal, interest, payment, balance: i === n ? 0 : P });
+    }
+  }
+
+  const totalPayment = schedule.reduce((s, x) => s + x.payment, 0);
+  const totalInterest = schedule.reduce((s, x) => s + x.interest, 0);
+  const firstMonthly = schedule[0].payment;
+
+  $('loan-stats').innerHTML = `
+    <div class="stat-item"><div class="s-label">첫 달 납입액</div><div class="s-value highlight-blue">${fmt(firstMonthly)}만원</div></div>
+    <div class="stat-item"><div class="s-label">${type==='equal_payment'?'월 납입액':type==='equal_principal'?'첫 달 납입':'이자 납입'}</div><div class="s-value">${fmt(type==='bullet'?schedule[0].interest:firstMonthly)}만원</div></div>
+    <div class="stat-item"><div class="s-label">총 이자</div><div class="s-value highlight-red">${fmt(totalInterest)}만원</div></div>
+    <div class="stat-item"><div class="s-label">총 납입액</div><div class="s-value">${fmt(totalPayment)}만원</div></div>
+    <div class="stat-item"><div class="s-label">대출원금</div><div class="s-value">${fmt(P)}만원</div></div>
+    <div class="stat-item"><div class="s-label">이자 비율</div><div class="s-value">${(P?totalInterest/P*100:0).toFixed(1)}%</div></div>
+  `;
+
+  const years = [];
+  const yearPrincipal = [], yearInterest = [];
+  for (let y = 1; y <= Math.ceil(n/12); y++) {
+    const monthStart = (y-1)*12, monthEnd = Math.min(y*12, n);
+    const slice = schedule.slice(monthStart, monthEnd);
+    years.push(`${y}년`);
+    yearPrincipal.push(slice.reduce((s,x)=>s+x.principal,0));
+    yearInterest.push(slice.reduce((s,x)=>s+x.interest,0));
+  }
+
+  destroyChart('loanChart');
+  const ctx = $('loanChart').getContext('2d');
+  charts['loanChart'] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: years,
+      datasets: [
+        { label: '원금', data: yearPrincipal, backgroundColor: 'rgba(59,130,246,.7)', stack: 'a' },
+        { label: '이자', data: yearInterest, backgroundColor: 'rgba(239,68,68,.5)', stack: 'a' }
+      ]
+    },
+    options: {
+      ...CHART_DEFAULTS,
+      plugins: { ...CHART_DEFAULTS.plugins },
+      scales: {
+        x: { ...CHART_DEFAULTS.scales.x, stacked: true },
+        y: { ...CHART_DEFAULTS.scales.y, stacked: true, ticks: { ...CHART_DEFAULTS.scales.y.ticks, callback: v => fmt(v)+'만' } }
+      },
+      responsive: true, maintainAspectRatio: false
+    }
+  });
+
+  const tbody = $('repayBody');
+  tbody.innerHTML = '';
+  const show = Math.min(24, schedule.length);
+  for (let i = 0; i < show; i++) {
+    const s = schedule[i];
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${s.m}월</td><td>${fmt(s.principal)}</td><td>${fmt(s.interest)}</td><td>${fmt(s.payment)}</td><td>${fmt(s.balance)}</td>`;
+    tbody.appendChild(tr);
+  }
+
+  window._loanSchedule = schedule;
+  window._loanP = P; window._loanR = r; window._loanN = n; window._loanType = type;
+
+  $('loan-result').style.display = 'block';
+  document.dispatchEvent(new CustomEvent('nodo:calculated',{detail:'loan'}));
+}
+
+function calcPrepay() {
+  const schedule = window._loanSchedule;
+  if (!schedule) { alert('먼저 대출이자를 계산하세요.'); return; }
+
+  const ppYear = Math.round(rawF('pp_year'));
+  const ppAmount = raw('pp_amount');
+  const ppMonth = ppYear * 12;
+
+  if (ppMonth >= schedule.length) { alert('상환 시점이 대출 기간을 초과합니다.'); return; }
+
+  const balBeforePP = schedule[ppMonth - 1].balance;
+  if (ppAmount >= balBeforePP) {
+    $('prepay-result').innerHTML = `<div class="result-box"><div class="result-row"><span class="lbl">중도상환금액이 잔여원금(${fmt(balBeforePP)}만원)을 초과합니다.</span></div></div>`;
+    return;
+  }
+
+  const origRemaining = schedule.slice(ppMonth).reduce((s,x)=>s+x.interest,0);
+  const newPrincipal = balBeforePP - ppAmount;
+  const r = window._loanR;
+  const remainN = schedule.length - ppMonth;
+  const type = window._loanType;
+  let newInterest = 0;
+  if (type === 'equal_payment') {
+    if (r > 0) {
+      const m = newPrincipal * r * Math.pow(1+r,remainN) / (Math.pow(1+r,remainN)-1);
+      newInterest = m * remainN - newPrincipal;
+    }
+  } else if (type === 'equal_principal') {
+    let bal = newPrincipal;
+    for (let i = 0; i < remainN; i++) { newInterest += bal * r; bal -= newPrincipal/remainN; }
+  } else {
+    newInterest = newPrincipal * r * remainN;
+  }
+
+  const saving = origRemaining - newInterest;
+  $('prepay-result').innerHTML = `
+    <div class="result-box">
+      <div class="result-row"><span class="lbl">${ppYear}년차 잔여원금</span><span class="val">${fmt(balBeforePP)}만원</span></div>
+      <div class="result-row"><span class="lbl">중도상환 후 잔여원금</span><span class="val">${fmt(newPrincipal)}만원</span></div>
+      <div class="result-row"><span class="lbl">원래 남은 이자 합계</span><span class="val">${fmt(origRemaining)}만원</span></div>
+      <div class="result-row"><span class="lbl">중도상환 후 이자 합계</span><span class="val">${fmt(newInterest)}만원</span></div>
+      <div class="result-row"><span class="lbl">이자 절감액</span><span class="val highlight-green">${fmt(saving)}만원 절감</span></div>
+      <div class="result-row"><span class="lbl">절감 비율</span><span class="val highlight-green">${(saving/origRemaining*100).toFixed(1)}%</span></div>
+    </div>
+  `;
+  document.dispatchEvent(new CustomEvent('nodo:calculated',{detail:'prepay'}));
+}
+
+// ─── 섹션 2: 전월세 전환 ──────────────────────────────────
+const convTabs = ['j2w','w2j','compare'];
+function switchConvTab(tab) {
+  convTabs.forEach(t => { $(t==='j2w'?'conv-j2w':t==='w2j'?'conv-w2j':'conv-compare').style.display = t===tab ? 'block' : 'none'; });
+  document.querySelectorAll('#conv-tabs .tab-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', convTabs[i] === tab);
+  });
+}
+
+function calcJ2W() {
+  const jeonse = raw('c1_jeonse') || raw('g_jeonse');
+  const newDep = raw('c1_new_dep');
+  const rate = rawF('c1_rate');
+  const baseRate = rawF('c1_base_rate');
+  const legalMax = baseRate + 2;
+  const depDiff = jeonse - newDep;
+  if (depDiff <= 0) { alert('전세보증금이 전환 보증금보다 커야 합니다.'); return; }
+  const monthlyRent = depDiff * rate / 100 / 12;
+  const monthlyLegal = depDiff * legalMax / 100 / 12;
+  $('c1-result').innerHTML = `
+    <div class="result-box" style="margin-top:10px">
+      <div class="result-row"><span class="lbl">보증금 차액</span><span class="val">${fmt(depDiff)}만원</span></div>
+      <div class="result-row"><span class="lbl">전월세전환율 적용 월세</span><span class="val highlight-blue">${fmt(monthlyRent)}만원/월</span></div>
+      <div class="result-row"><span class="lbl">법정상한(${legalMax.toFixed(1)}%) 적용 월세</span><span class="val">${fmt(monthlyLegal)}만원/월</span></div>
+      <div class="result-row"><span class="lbl">적용 전환율</span><span class="val">${rate}%</span></div>
+      <div class="result-row"><span class="lbl">법정 상한</span><span class="val">${legalMax.toFixed(1)}% (기준금리 ${baseRate}% + 2%)</span></div>
+      ${rate > legalMax ? '<div class="result-row"><span style="color:#f87171;font-size:11px">⚠ 전월세전환율이 법정 상한을 초과합니다</span></div>' : ''}
+    </div>
+  `;
+  document.dispatchEvent(new CustomEvent('nodo:calculated',{detail:'j2w'}));
+}
+
+function calcW2J() {
+  const dep = raw('c2_dep') || raw('g_wolse_dep');
+  const rent = raw('c2_rent') || raw('g_wolse');
+  const rate = rawF('c2_rate');
+  if (rent <= 0) { alert('월세를 입력하세요.'); return; }
+  const annualRent = rent * 12;
+  const equivalentJeonse = dep + (annualRent / (rate / 100));
+  $('c2-result').innerHTML = `
+    <div class="result-box">
+      <div class="result-row"><span class="lbl">연간 월세</span><span class="val">${fmt(annualRent)}만원</span></div>
+      <div class="result-row"><span class="lbl">전세 전환 시 보증금 합계</span><span class="val highlight-blue">${fmt(equivalentJeonse)}만원</span></div>
+      <div class="result-row"><span class="lbl">추가 필요 보증금</span><span class="val">${fmt(equivalentJeonse - dep)}만원</span></div>
+      <div class="result-row"><span class="lbl">전월세전환율</span><span class="val">${rate}%</span></div>
+    </div>
+  `;
+  document.dispatchEvent(new CustomEvent('nodo:calculated',{detail:'w2j'}));
+}
+
+function calcCompare() {
+  const jeonse = raw('c3_jeonse') || raw('g_jeonse');
+  const equity = raw('c3_equity') || raw('g_equity');
+  const loanRate = rawF('c3_rate') / 100 / 12;
+  const wDep = raw('c3_w_dep') || raw('g_wolse_dep');
+  const wRent = raw('c3_w_rent') || raw('g_wolse');
+  const years = Math.round(rawF('c3_years'));
+
+  const jLoan = Math.max(0, jeonse - equity);
+  const monthlyJInterest = jLoan * loanRate;
+  const totalJCost = monthlyJInterest * 12 * years;
+
+  const totalWCost = wRent * 12 * years;
+
+  const diff = totalJCost - totalWCost;
+  const cheaper = diff > 0 ? '월세' : '전세대출';
+
+  $('c3-result').innerHTML = `
+    <div class="two-col">
+      <div class="scenario-card">
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:var(--accent)">전세대출 거주</div>
+        <div class="result-box">
+          <div class="result-row"><span class="lbl">전세대출금</span><span class="val">${fmt(jLoan)}만원</span></div>
+          <div class="result-row"><span class="lbl">월 이자</span><span class="val">${fmt(monthlyJInterest)}만원</span></div>
+          <div class="result-row"><span class="lbl">${years}년 총 이자</span><span class="val highlight-red">${fmt(totalJCost)}만원</span></div>
+        </div>
+      </div>
+      <div class="scenario-card">
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:#34d399">월세 거주</div>
+        <div class="result-box">
+          <div class="result-row"><span class="lbl">월세 보증금</span><span class="val">${fmt(wDep)}만원</span></div>
+          <div class="result-row"><span class="lbl">월 월세</span><span class="val">${fmt(wRent)}만원</span></div>
+          <div class="result-row"><span class="lbl">${years}년 총 월세</span><span class="val highlight-red">${fmt(totalWCost)}만원</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="result-box" style="margin-top:10px">
+      <div class="result-row"><span class="lbl">비용 차이</span><span class="val highlight">${fmt(Math.abs(diff))}만원</span></div>
+      <div class="result-row"><span class="lbl">더 저렴한 선택</span><span class="val highlight-green">${cheaper}</span></div>
+      <div class="result-row"><span class="lbl" style="font-size:11px;color:var(--muted)">※ 전세보증금 미회수 리스크, 전세자금 기회비용 미반영</span></div>
+    </div>
+  `;
+  document.dispatchEvent(new CustomEvent('nodo:calculated',{detail:'rentcompare'}));
+}
+
+// ─── 세금 계산 함수 ───────────────────────────────────────
+
+// 취득세 (만원 단위)
+function calcAcquisitionTax(price) {
+  if (price <= 60000) {
+    return price * 0.011; // 1% + 지방교육세 0.1%
+  } else if (price <= 90000) {
+    const priceEok = price / 10000;
+    const acqRate = (priceEok * 2 / 3 - 3) / 100;
+    return price * (acqRate + acqRate * 0.1); // + 지방교육세 10%
+  } else {
+    return price * 0.033; // 3% + 지방교육세 0.3%
+  }
+}
+
+// 재산세 연간 (만원 단위, 지방교육세 20% 포함)
+function calcPropertyTaxAnnual(houseVal, officialRatio) {
+  const taxBase = houseVal * (officialRatio / 100) * 0.6; // 과세표준
+  let tax;
+  if (taxBase <= 6000) {
+    tax = taxBase * 0.001;
+  } else if (taxBase <= 15000) {
+    tax = 6 + (taxBase - 6000) * 0.0015;
+  } else if (taxBase <= 30000) {
+    tax = 19.5 + (taxBase - 15000) * 0.0025;
+  } else {
+    tax = 57 + (taxBase - 30000) * 0.004;
+  }
+  return tax * 1.2; // 지방교육세 20% 포함
+}
+
+// 종합소득세율 (만원 단위)
+function calcIncomeTax(income) {
+  if (income <= 0) return 0;
+  const brackets = [
+    [1400, 0.06, 0], [5000, 0.15, 126], [8800, 0.24, 576],
+    [15000, 0.35, 1544], [30000, 0.38, 1994], [50000, 0.40, 2594],
+    [100000, 0.42, 3594], [Infinity, 0.45, 6594]
+  ];
+  for (const [limit, rate, deduct] of brackets) {
+    if (income <= limit) return Math.max(0, income * rate - deduct);
+  }
+  return income * 0.45 - 6594;
+}
+
+// 양도소득세 (만원 단위)
+function calcCapitalGainTax(price, finalHouseVal, holdingYears, residencyYears) {
+  const gain = finalHouseVal - price;
+  if (gain <= 0 || finalHouseVal <= 120000) return 0; // 12억 이하 비과세
+
+  // 과세 대상 비율 (초과분/양도가)
+  const taxableRatio = (finalHouseVal - 120000) / finalHouseVal;
+  let taxableGain = gain * taxableRatio;
+
+  // 장기보유특별공제 (보유 연4% 최대40% + 거주 연4% 최대40% = 최대80%)
+  if (holdingYears >= 3) {
+    const holdDeduct = Math.min(holdingYears * 0.04, 0.40);
+    const resDeduct  = Math.min(residencyYears * 0.04, 0.40);
+    taxableGain *= (1 - Math.min(holdDeduct + resDeduct, 0.80));
+  }
+
+  // 기본공제 250만원, 지방소득세 10% 포함
+  const 과세표준 = Math.max(0, taxableGain - 250);
+  return calcIncomeTax(과세표준) * 1.1;
+}
+
+// ─── 섹션 3: 기회비용 ─────────────────────────────────────
+function calcOpportunity() {
+  const price    = raw('g_price');
+  const jeonse   = raw('g_jeonse');
+  const wDep     = raw('g_wolse_dep');
+  const wRent    = raw('g_wolse');
+  const equity   = raw('g_equity');
+  const income   = raw('g_income');
+  const incomeGrowth  = rawF('g_income_growth') / 100;
+  const consume  = raw('g_consume');
+  const consumeGrowth = rawF('g_consume_growth') / 100;
+  const priceGrowth   = rawF('o_price_growth') / 100;
+  const investReturn  = rawF('o_invest_return') / 100;
+  const years         = Math.round(rawF('o_years'));
+  const jLoanRate     = rawF('o_jloan_rate') / 100;
+  const bLoanRate     = rawF('o_bloan_rate') / 100 / 12;
+  const extraInvest   = !!($('o_extra_invest') && $('o_extra_invest').checked);
+  const applyTax      = !!($('o_apply_tax')    && $('o_apply_tax').checked);
+  const investTax     = !!($('o_invest_tax')   && $('o_invest_tax').checked);
+  const officialRatio = rawF('o_official_ratio') || 60;
+  const residencyYrs  = Math.min(Math.round(rawF('o_residency_years') || years), years);
+
+  if (price <= 0 || equity <= 0) { alert('공통 입력의 매매가와 자기자본을 입력하세요.'); return; }
+
+  // ── A: 매매 ──
+  const acquisitionTax = applyTax ? calcAcquisitionTax(price) : 0;
+  const bLoan = Math.max(0, price - (equity - acquisitionTax));
+  const bN    = 30 * 12;
+  let bMonthly = 0;
+  if (bLoan > 0) {
+    bMonthly = bLoanRate > 0
+      ? bLoan * bLoanRate * Math.pow(1+bLoanRate,bN) / (Math.pow(1+bLoanRate,bN)-1)
+      : bLoan / bN;
+  }
+
+  // ── B: 전세 ──
+  let jDeposit = jeonse;
+  let jLoan    = Math.max(0, jeonse - equity);
+  let jPool    = Math.max(0, equity - jeonse);
+  let jMonthlyInterest = jLoan * jLoanRate / 12;
+
+  // ── C: 월세 ──
+  let wDeposit = wDep;
+  let wPool    = Math.max(0, equity - wDep);
+  let curWRent = wRent;
+
+  // ── A 투자풀 (여유자금 투자 ON 시) ──
+  let aPool = 0;
+
+  const labelsYear  = [];
+  const dataA = [], dataB = [], dataC = [];
+  const dataRatioA = [], dataRatioB = [], dataRatioC = [];
+
+  const monthlyInvest   = Math.pow(1 + investReturn, 1/12) - 1;
+  const monthlyInvestBC = investTax ? Math.pow(1 + investReturn * (1 - 0.154), 1/12) - 1 : monthlyInvest;
+  const totalMonths     = years * 12;
+
+  // 연 단위 소득/소비 → 연말 시점에 갱신 (0년은 초기값)
+  let curIncome  = income;
+  let curConsume = consume;
+
+  const ratioOrDash = (cost, inc) => inc > 0 ? (cost / inc * 100).toFixed(1) + '%' : '-';
+  const disposable  = (inc, con, housing) => inc - con - housing; // 가처분소득
+
+  let totalPropTax = 0; // 재산세 누적 추적
+
+  // m=0 초기값
+  const initMonthlyPropTax = applyTax ? calcPropertyTaxAnnual(price, officialRatio) / 12 : 0;
+  labelsYear.push('0년');
+  dataA.push(Math.round(price - bLoan));
+  dataB.push(Math.round(jDeposit + jPool - jLoan));
+  dataC.push(Math.round(wDeposit + wPool));
+  dataRatioA.push(income > 0 ? parseFloat(((bMonthly + initMonthlyPropTax) / income * 100).toFixed(1)) : 0);
+  dataRatioB.push(income > 0 ? parseFloat((jMonthlyInterest / income * 100).toFixed(1)) : 0);
+  dataRatioC.push(income > 0 ? parseFloat((curWRent / income * 100).toFixed(1)) : 0);
+
+  // 월 단위 시뮬레이션
+  for (let m = 1; m <= totalMonths; m++) {
+
+    // A 시나리오 월 재산세 (집값 성장 반영)
+    const mPropTax = applyTax ? calcPropertyTaxAnnual(price * Math.pow(1 + priceGrowth, (m - 1) / 12), officialRatio) / 12 : 0;
+    totalPropTax += mPropTax;
+
+    // B/C 매달 투자 적립금 결정
+    let bAdd, cAdd, aAdd;
+    if (extraInvest && income > 0) {
+      // 여유자금 투자 ON: 가처분소득(소득 - 소비 - 주거비) 전액 적립
+      bAdd = disposable(curIncome, curConsume, jMonthlyInterest);
+      cAdd = disposable(curIncome, curConsume, curWRent);
+      aAdd = Math.max(0, disposable(curIncome, curConsume, bMonthly + mPropTax));
+    } else {
+      // 기본: A 대비 절약분만 적립
+      bAdd = bMonthly - jMonthlyInterest;
+      cAdd = bMonthly - curWRent;
+      aAdd = 0;
+    }
+
+    jPool = jPool * (1 + monthlyInvestBC) + bAdd;
+    wPool = wPool * (1 + monthlyInvestBC) + cAdd;
+    if (extraInvest) aPool = aPool * (1 + monthlyInvest) + aAdd;
+
+    // 24개월(2년)마다 보증금·월세 갱신
+    if (m % 24 === 0) {
+      const renewYrs = m / 12;
+      const newJeonse = jeonse * Math.pow(1 + priceGrowth, renewYrs);
+      const newJLoan  = Math.max(0, newJeonse - equity);
+      jPool -= Math.max(0, (newJeonse - jDeposit) - Math.max(0, newJLoan - jLoan));
+      jDeposit = newJeonse; jLoan = newJLoan;
+      jMonthlyInterest = jLoan * jLoanRate / 12;
+
+      const newWDep = wDep * Math.pow(1 + priceGrowth, renewYrs);
+      wPool -= Math.max(0, newWDep - wDeposit);
+      wDeposit = newWDep;
+      curWRent = wRent * Math.pow(1 + priceGrowth, renewYrs);
+    }
+
+    // 연말 기록
+    if (m % 12 === 0) {
+      const yr = m / 12;
+      curIncome  = income  > 0 ? income  * Math.pow(1 + incomeGrowth,  yr) : 0;
+      curConsume = consume > 0 ? consume * Math.pow(1 + consumeGrowth, yr) : 0;
+
+      labelsYear.push(`${yr}년`);
+      const houseVal = price * Math.pow(1 + priceGrowth, yr);
+      let remLoan = 0;
+      if (bLoan > 0 && bLoanRate > 0 && m < bN) {
+        remLoan = bLoan * (Math.pow(1+bLoanRate,bN) - Math.pow(1+bLoanRate,m)) / (Math.pow(1+bLoanRate,bN) - 1);
+      }
+      // 재산세 누적 차감: extraInvest OFF일 때는 aPool=0이므로 별도 차감
+      const propTaxDeduct = (!extraInvest && applyTax) ? totalPropTax : 0;
+      dataA.push(Math.round(houseVal - remLoan + aPool - propTaxDeduct));
+      dataB.push(Math.round(jDeposit + jPool - jLoan));
+      dataC.push(Math.round(wDeposit + wPool));
+
+      const yrPropTaxMonthly = applyTax ? calcPropertyTaxAnnual(houseVal, officialRatio) / 12 : 0;
+      dataRatioA.push(curIncome > 0 ? parseFloat(((bMonthly + yrPropTaxMonthly) / curIncome * 100).toFixed(1)) : 0);
+      dataRatioB.push(curIncome > 0 ? parseFloat((jMonthlyInterest / curIncome * 100).toFixed(1)) : 0);
+      dataRatioC.push(curIncome > 0 ? parseFloat((curWRent / curIncome * 100).toFixed(1)) : 0);
+    }
+  }
+
+  // 양도소득세
+  const capitalGainsTax = applyTax ? calcCapitalGainTax(price, Math.round(price * Math.pow(1 + priceGrowth, years)), years, residencyYrs) : 0;
+  const totalPropTaxFinal = Math.round(totalPropTax);
+
+  const finalA = dataA[years] - Math.round(capitalGainsTax);
+  const finalB = dataB[years], finalC = dataC[years];
+  const maxFinal = Math.max(finalA, finalB, finalC);
+
+  let breakeven = null;
+  for (let y = 1; y <= years; y++) {
+    if (dataA[y] >= dataC[y] && dataA[y-1] < dataC[y-1]) { breakeven = y; break; }
+  }
+
+  const finalJeonse  = jDeposit;
+  const finalWDep    = wDeposit;
+  const finalWRent   = curWRent;
+  const finalHouseVal = Math.round(price * Math.pow(1 + priceGrowth, years));
+  const finalIncome   = Math.round(income  * Math.pow(1 + incomeGrowth,  years));
+  const finalConsume  = Math.round(consume * Math.pow(1 + consumeGrowth, years));
+
+  // 시나리오 카드용 부담률
+  const initRatioA = income > 0 ? ((bMonthly + initMonthlyPropTax) / income * 100).toFixed(1) : null;
+  const initRatioB = income > 0 ? (dataRatioB[0]).toFixed(1) : null;
+  const initRatioC = income > 0 ? (dataRatioC[0]).toFixed(1) : null;
+  const endRatioA  = income > 0 ? dataRatioA[years].toFixed(1) : null;
+  const endRatioB  = income > 0 ? dataRatioB[years].toFixed(1) : null;
+  const endRatioC  = income > 0 ? dataRatioC[years].toFixed(1) : null;
+
+  const burdenBadge = (init, end) => init !== null
+    ? `<div style="font-size:10px;color:var(--muted);margin-top:5px">주거비 부담률 <span style="color:#fbbf24">${init}%</span> → <span style="color:#fbbf24">${end}%</span></div>`
+    : '';
+
+  const dispBadge = (inc, con, housing, label) => {
+    if (!income) return '';
+    const d = inc - con - housing;
+    const color = d >= 0 ? '#10b981' : '#f87171';
+    return `<div style="font-size:10px;color:var(--muted);margin-top:4px">${label}: 소득 ${fmt(Math.round(inc))} - 소비 ${fmt(Math.round(con))} - 주거비 ${fmt(Math.round(housing))} = <span style="color:${color}">${fmt(Math.round(d))}만</span></div>`;
+  };
+
+  $('opp-scenarios').innerHTML = `
+    <div class="scenario-card ${finalA === maxFinal ? 'best' : ''}">
+      <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px">시나리오 A: 매매</div>
+      <div style="font-size:10px;color:var(--muted);margin-bottom:4px">자기자본 ${fmt(equity)}만 + 대출 ${fmt(bLoan)}만 / 월납입 ${fmt(Math.round(bMonthly))}만${applyTax ? ` + 재산세 ${fmt(Math.round(initMonthlyPropTax))}만` : ''}</div>
+      <div style="font-size:10px;color:var(--border);margin-bottom:8px">집값 ${fmt(price)}만 → <span style="color:var(--accent)">${fmt(finalHouseVal)}만</span> (${years}년 후)</div>
+      <div style="font-size:18px;font-weight:700;color:${finalA===maxFinal?'#10b981':'var(--text)'}">${fmt(finalA)}만원</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:4px">${years}년 후 ${applyTax ? '세후 ' : ''}순자산${extraInvest ? ' + 투자풀' : ''}</div>
+      ${applyTax ? `<div style="font-size:10px;color:#f87171;margin-top:3px">취득세 ${fmt(Math.round(acquisitionTax))}만 · 재산세↗ ${fmt(totalPropTaxFinal)}만 · 양도세 ${fmt(Math.round(capitalGainsTax))}만</div>` : ''}
+      ${burdenBadge(initRatioA, endRatioA)}
+      ${dispBadge(finalIncome, finalConsume, bMonthly, `${years}년 후`)}
+      ${finalA===maxFinal?'<div style="font-size:10px;color:#10b981;margin-top:6px">★ 최고 수익</div>':''}
+    </div>
+    <div class="scenario-card ${finalB === maxFinal ? 'best' : ''}">
+      <div style="font-size:12px;font-weight:700;color:#a78bfa;margin-bottom:6px">시나리오 B: 전세</div>
+      <div style="font-size:10px;color:var(--muted);margin-bottom:8px">보증금 ${fmt(jeonse)}만 → ${fmt(Math.round(finalJeonse))}만 (2년 갱신)</div>
+      <div style="font-size:18px;font-weight:700;color:${finalB===maxFinal?'#10b981':'var(--text)'}">${fmt(finalB)}만원</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:4px">${years}년 후 순자산</div>
+      ${investTax ? '<div style="font-size:10px;color:var(--muted);margin-top:2px">투자수익 과세(15.4%) 반영</div>' : ''}
+      ${burdenBadge(initRatioB, endRatioB)}
+      ${dispBadge(finalIncome, finalConsume, finalJeonse * jLoanRate / 12, `${years}년 후`)}
+      ${finalB===maxFinal?'<div style="font-size:10px;color:#10b981;margin-top:6px">★ 최고 수익</div>':''}
+    </div>
+    <div class="scenario-card ${finalC === maxFinal ? 'best' : ''}">
+      <div style="font-size:12px;font-weight:700;color:#fb923c;margin-bottom:6px">시나리오 C: 월세</div>
+      <div style="font-size:10px;color:var(--muted);margin-bottom:8px">보증금 ${fmt(wDep)}→${fmt(Math.round(finalWDep))}만 / 월세 ${fmt(wRent)}→${fmt(Math.round(finalWRent))}만 (2년 갱신)</div>
+      <div style="font-size:18px;font-weight:700;color:${finalC===maxFinal?'#10b981':'var(--text)'}">${fmt(finalC)}만원</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:4px">${years}년 후 순자산</div>
+      ${investTax ? '<div style="font-size:10px;color:var(--muted);margin-top:2px">투자수익 과세(15.4%) 반영</div>' : ''}
+      ${burdenBadge(initRatioC, endRatioC)}
+      ${dispBadge(finalIncome, finalConsume, finalWRent, `${years}년 후`)}
+      ${finalC===maxFinal?'<div style="font-size:10px;color:#10b981;margin-top:6px">★ 최고 수익</div>':''}
+    </div>
+  `;
+
+  // ── 순자산 차트 ──
+  destroyChart('oppChart');
+  charts['oppChart'] = new Chart($('oppChart').getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: labelsYear,
+      datasets: [
+        { label: 'A: 매매', data: dataA, borderColor: 'var(--accent)', backgroundColor: 'rgba(96,165,250,.1)', tension: .3, pointRadius: 3 },
+        { label: 'B: 전세', data: dataB, borderColor: '#a78bfa', backgroundColor: 'rgba(167,139,250,.1)', tension: .3, pointRadius: 3 },
+        { label: 'C: 월세', data: dataC, borderColor: '#fb923c', backgroundColor: 'rgba(251,146,60,.1)', tension: .3, pointRadius: 3 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        ...CHART_DEFAULTS.plugins,
+        tooltip: { ...CHART_DEFAULTS.plugins.tooltip, callbacks: { label: c => `${c.dataset.label}: ${fmt(c.parsed.y)}만원` } }
+      },
+      scales: {
+        x: CHART_DEFAULTS.scales.x,
+        y: { ...CHART_DEFAULTS.scales.y, ticks: { ...CHART_DEFAULTS.scales.y.ticks, callback: v => fmt(v)+'만' } }
+      }
+    }
+  });
+
+  // ── 부담률 차트 ──
+  destroyChart('oppBurdenChart');
+  if (income > 0) {
+    $('opp-burden').style.display = 'block';
+    charts['oppBurdenChart'] = new Chart($('oppBurdenChart').getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: labelsYear,
+        datasets: [
+          { label: 'A: 매매', data: dataRatioA, borderColor: 'var(--accent)', backgroundColor: 'rgba(96,165,250,.08)', tension: .3, pointRadius: 3 },
+          { label: 'B: 전세', data: dataRatioB, borderColor: '#a78bfa', backgroundColor: 'rgba(167,139,250,.08)', tension: .3, pointRadius: 3 },
+          { label: 'C: 월세', data: dataRatioC, borderColor: '#fb923c', backgroundColor: 'rgba(251,146,60,.08)', tension: .3, pointRadius: 3 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          ...CHART_DEFAULTS.plugins,
+          tooltip: { ...CHART_DEFAULTS.plugins.tooltip, callbacks: { label: c => `${c.dataset.label}: ${c.parsed.y}%` } }
+        },
+        scales: {
+          x: CHART_DEFAULTS.scales.x,
+          y: { ...CHART_DEFAULTS.scales.y, ticks: { ...CHART_DEFAULTS.scales.y.ticks, callback: v => v + '%' } }
+        }
+      }
+    });
+  } else {
+    $('opp-burden').style.display = 'none';
+  }
+
+  // ── 소득 요약 + 손익분기 ──
+  const incomeNote = income > 0
+    ? `<div style="font-size:11px;color:var(--muted);margin-top:8px;padding:8px 10px;background:rgba(16,185,129,.07);border-radius:6px;border-left:2px solid #10b981">`
+      + `${years}년 후 월 소득 <strong style="color:var(--text)">${fmt(finalIncome)}만원</strong> · `
+      + `소비 <strong style="color:var(--text)">${fmt(finalConsume)}만원</strong>`
+      + ` (초기 소득 ${fmt(income)}만 / 소비 ${fmt(consume)}만)</div>`
+    : '';
+
+  $('opp-breakeven').innerHTML = (breakeven
+    ? `<div class="info-box">💡 매매(A) 순자산이 월세(C)를 <strong>${breakeven}년차</strong>에 추월합니다.</div>`
+    : `<div class="info-box">💡 ${years}년 내 매매(A)가 월세(C)를 추월하지 않습니다. 집값상승률을 높이거나 거주기간을 늘려보세요.</div>`)
+    + incomeNote
+    + `<div style="font-size:11px;color:var(--border);margin-top:8px;padding:8px 10px;background:rgba(71,85,105,.15);border-radius:6px;border-left:2px solid var(--border)">※ B·C 시나리오는 전세·월세 보증금 및 월세를 집값 상승률과 동일하게 2년마다 갱신 반영. 갱신 시 추가 보증금은 여유자본(투자풀)에서 차감, 대출 한도 초과분만 대출 증액 처리.</div>`;
+
+  $('opp-result').style.display = 'block';
+  document.dispatchEvent(new CustomEvent('nodo:calculated',{detail:'opportunity'}));
+}
+
+// ─── 초기화 ────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  loadCommon();
+  loadGroup('calc_loan', LOAN_KEYS);
+  loadGroup('calc_conv', CONV_KEYS);
+  loadGroup('calc_opp',  OPP_KEYS);
+  syncCommon();
+  // 공통 입력 힌트 초기화 (text type만)
+  COMMON_KEYS.forEach(k => {
+    const el = $(k);
+    if (!el || el.type === 'number') return;
+    const num = parseInt(el.value.replace(/,/g, '') || '0');
+    updateHint(el, num);
+  });
+  // l_amount 힌트 초기화
+  updateHint($('l_amount'), raw('l_amount'));
+  updateHint($('pp_amount'), raw('pp_amount'));
+
+  // 각 계산기 그룹 자동저장
+  LOAN_KEYS.forEach(k => {
+    const el = $(k); if (!el) return;
+    el.addEventListener('input', () => saveGroup('calc_loan', LOAN_KEYS));
+    el.addEventListener('change', () => saveGroup('calc_loan', LOAN_KEYS));
+  });
+  CONV_KEYS.forEach(k => {
+    const el = $(k); if (!el) return;
+    el.addEventListener('input', () => saveGroup('calc_conv', CONV_KEYS));
+    el.addEventListener('change', () => saveGroup('calc_conv', CONV_KEYS));
+  });
+  OPP_KEYS.forEach(k => {
+    const el = $(k); if (!el) return;
+    el.addEventListener('input', () => saveGroup('calc_opp', OPP_KEYS));
+    el.addEventListener('change', () => saveGroup('calc_opp', OPP_KEYS));
+  });
+});
+</script>
+<script defer src="/js/calculator-library.js"></script>
+</body>
+</html>

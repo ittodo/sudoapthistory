@@ -1,0 +1,47 @@
+{
+  "annual": [],
+  "name": "브릴스",
+  "quarterly": [
+    {
+      "period": "2026Q3",
+      "stac_yymm": "202609",
+      "fiscal_year_end": "202612",
+      "fiscal_quarter": 3,
+      "revenue": 64.33150762,
+      "operating_profit": 7.4649843,
+      "net_income": 1.56750575,
+      "op_margin": 11.603931846421105,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    },
+    {
+      "period": "2026.06 (회계기간 미확인)",
+      "stac_yymm": "202606",
+      "revenue": null,
+      "operating_profit": null,
+      "net_income": null,
+      "op_margin": null,
+      "yoy_revenue": null,
+      "yoy_op": null,
+      "qoq_revenue": null,
+      "qoq_op": null
+    }
+  ],
+  "ratios": {
+    "eps": 92,
+    "bps": 4513,
+    "debt_ratio": 69.2
+  },
+  "ticker": "468670",
+  "warnings": [
+    {
+      "ticker": "468670",
+      "reason": "ambiguous_fiscal_period",
+      "periods": [
+        "202606"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>계정 설정 - 아파트 투자 스크리너</title>
+<meta name="robots" content="noindex">
+<style>
+  :root {
+
+      --accent: #3b82f6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg); color: var(--text); font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* 헤더 */
+  .header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .header a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    transition: color .15s;
+  }
+  .header a:hover { color: var(--text); }
+  .header-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    flex: 1;
+  }
+
+  /* 메인 컨테이너 */
+  .container {
+    max-width: 520px;
+    margin: 40px auto;
+    padding: 0 16px;
+  }
+
+  /* 카드 */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* 유저 정보 */
+  .user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--border);
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .avatar-placeholder {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .user-meta { flex: 1; min-width: 0; }
+  .user-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .user-email {
+    font-size: 12px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 폼 요소 */
+  .form-group { margin-bottom: 14px; }
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+  .form-row {
+    display: flex;
+    gap: 8px;
+  }
+  .form-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text);
+    font-size: 13px;
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color .15s;
+    font-family: inherit;
+  }
+  .form-input:focus { border-color: var(--accent); }
+  .form-input::placeholder { color: var(--border); }
+  .form-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+  }
+
+  /* 버튼 */
+  .btn {
+    padding: 8px 18px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all .15s;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .btn:hover { border-color: var(--muted); color: var(--text); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .btn-primary:hover { background: #2563eb; border-color: #2563eb; }
+  .btn-danger {
+    color: #f87171;
+    border-color: #7f1d1d33;
+  }
+  .btn-danger:hover {
+    border-color: #f87171;
+    background: #7f1d1d33;
+    color: #fca5a5;
+  }
+  .btn-danger-solid {
+    background: #991b1b;
+    border-color: #991b1b;
+    color: #fecaca;
+  }
+  .btn-danger-solid:hover { background: #7f1d1b; border-color: #7f1d1b; }
+
+  /* 탈퇴 경고 박스 */
+  .danger-zone {
+    border-color: #7f1d1d44;
+  }
+  .danger-zone .card-title {
+    color: #f87171;
+    border-color: #7f1d1d44;
+  }
+  .warn-box {
+    background: #450a0a33;
+    border: 1px solid #7f1d1d44;
+    border-radius: 7px;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: #fca5a5;
+    margin-bottom: 14px;
+    line-height: 1.6;
+  }
+
+  /* 로그인 유도 */
+  .login-gate {
+    text-align: center;
+    padding: 60px 20px;
+  }
+  .login-gate p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+  .btn-google {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--text);
+    border: 1px solid #d1d5db;
+    color: var(--border);
+    border-radius: 7px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .15s;
+    font-family: inherit;
+  }
+  .btn-google:hover { background: #f9fafb; }
+
+  /* 로딩 */
+  .loading {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* 확인 모달 */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.6);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    max-width: 380px;
+    width: 90%;
+  }
+  .modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #f87171;
+    margin-bottom: 10px;
+  }
+  .modal-body {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+  .modal-body strong { color: var(--text); }
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  /* 토스트 */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 13px;
+    color: var(--text);
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .2s;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+  .toast.error { border-color: #f87171; color: #fca5a5; }
+  .toast.success { border-color: #34d399; color: #6ee7b7; }
+</style>
+<script src="/js/site-theme.js"></script>
+<link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/responsive.css">
+<script src="/js/apartment-links.js"></script>
+<script defer src="/js/site-shell.js"></script>
+<script defer src="/js/page-analytics.js"></script></head>
+<body>
+
+<!-- 헤더 -->
+<div class="header">
+  <a href="/">← 메인으로</a>
+  <div class="header-title">계정 설정</div>
+</div>
+
+<!-- 로딩 상태 -->
+<div id="loading" class="loading">불러오는 중...</div>
+
+<!-- 로그인 유도 -->
+<div id="login-gate" class="container" style="display:none;">
+  <div class="login-gate">
+    <p>계정 설정을 이용하려면 로그인이 필요합니다.</p>
+    <button class="btn-google" id="btn-google-login">
+      <svg width="18" height="18" viewBox="0 0 24 24">
+        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+      </svg>
+      Google로 로그인
+    </button>
+  </div>
+</div>
+
+<!-- 메인 컨텐츠 -->
+<div id="main-content" class="container" style="display:none;">
+
+  <!-- 프로필 카드 -->
+  <div class="card">
+    <div class="card-title">프로필</div>
+    <div class="user-info">
+      <div id="avatar-wrap"></div>
+      <div class="user-meta">
+        <div class="user-name" id="display-nickname">-</div>
+        <div class="user-email" id="display-email">-</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 닉네임 변경 -->
+  <div class="card">
+    <div class="card-title">닉네임 변경</div>
+    <div class="form-group">
+      <label class="form-label" for="nick-input">새 닉네임</label>
+      <div class="form-row">
+        <input type="text" id="nick-input" class="form-input"
+          placeholder="닉네임 (2~20자)" maxlength="20" autocomplete="off">
+        <button class="btn btn-primary" id="btn-nick-save">저장</button>
+      </div>
+      <div class="form-hint">영문, 한글, 숫자, _, - 사용 가능 / 2~20자</div>
+    </div>
+  </div>
+
+  <!-- 로그아웃 -->
+  <div class="card">
+    <div class="card-title">로그인 상태</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
+      현재 <strong id="logout-nick" style="color:var(--text);"></strong>으로 로그인되어 있습니다.
+    </p>
+    <button class="btn" id="btn-logout">로그아웃</button>
+  </div>
+
+  <!-- 회원 탈퇴 -->
+  <div class="card danger-zone">
+    <div class="card-title">위험 구역</div>
+    <div class="warn-box">
+      탈퇴 시 계정 사용을 중지하고 <strong>30일 동안 복구 목적으로 보관</strong>합니다. 이 기간 안에 같은 Google 계정으로 인증하고 탈퇴 취소를 확인하면 기존 닉네임·댓글·추천·태그 투표가 복구됩니다. 30일이 지나면 복구할 수 없으며 새 회원으로 가입합니다.
+    </div>
+    <button class="btn btn-danger" id="btn-delete-account">회원 탈퇴</button>
+  </div>
+
+</div>
+
+<!-- 탈퇴 확인 모달 -->
+<div class="modal-overlay" id="modal-delete">
+  <div class="modal">
+    <div class="modal-title">회원 탈퇴 확인</div>
+    <div class="modal-body">
+      정말로 탈퇴하시겠습니까?<br>
+      <strong>계정은 30일간 탈퇴 대기로 전환</strong>됩니다. 그 안에 같은 Google 계정으로 인증하고 복구를 확인하면 기존 정보를 되살릴 수 있습니다. 30일 경과 후에는 영구 삭제되며 복구할 수 없습니다. 직접 삭제한 댓글·관리자 숨김은 복구로 되돌리지 않으며 다른 회원의 답글은 삭제하지 않습니다.
+      <p>Google 권한 철회도 함께 요청합니다. 같은 Google 프로젝트를 쓰는 기존·시험·운영 서비스의 권한에 영향이 있을 수 있으며, Google 계정 자체를 삭제하는 것은 아닙니다.</p>
+      <p id="withdrawal-help">먼저 Google에서 동일 계정을 확인한 뒤 이 창으로 돌아옵니다.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" id="btn-cancel-delete">취소</button>
+      <button class="btn btn-danger-solid" id="btn-confirm-delete">Google 본인 확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 토스트 -->
+<section id="withdrawal-result" class="container" role="status" hidden>
+  <h2>탈퇴 처리 결과</h2>
+  <p id="withdrawal-result-text"></p>
+  <p><a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">Google 연결 관리에서 확인</a></p>
+  <button class="btn" id="withdrawal-check">결과 다시 확인</button>
+  <p><a href="/">사이트 홈으로</a></p>
+</section>
+<section id="recovery-panel" class="container" hidden>
+  <h2>탈퇴 취소 및 계정 복구</h2>
+  <p id="recovery-text" role="status"></p>
+  <p>복구하면 기존 닉네임·댓글·추천·태그 투표가 다시 반영됩니다. 직접 삭제한 댓글이나 관리자 숨김은 복원하지 않으며 관리자 권한은 별도 재지정이 필요합니다.</p>
+  <button class="btn" id="recovery-confirm">탈퇴 취소 및 계정 복구</button>
+  <button class="btn" id="recovery-cancel">복구하지 않기</button>
+  <p>복구를 취소해도 방금 Google에서 허용한 연결은 남을 수 있습니다. <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">Google 연결 관리</a></p>
+  <a href="/">홈으로</a>
+</section>
+<div class="toast" id="toast"></div>
+
+<p role="note" style="max-width:680px;margin:16px auto;padding:12px;color:var(--muted);">새 서비스는 신규 가입으로 시작합니다. 기존 닉네임·댓글·추천·사용자 태그는 이전되지 않습니다.</p>
+<script src="/js/auth-client.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const client = window.NodoAPI;
+
+  // ── 토스트 ──────────────────────────────────────────────────────────────
+  let _toastTimer = null;
+  function showToast(msg, type = '') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'toast' + (type ? ' ' + type : '');
+    clearTimeout(_toastTimer);
+    requestAnimationFrame(() => {
+      el.classList.add('show');
+      _toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    });
+  }
+
+  // ── 상태 ────────────────────────────────────────────────────────────────
+  let _session = null;
+  let _profile = null;
+  let withdrawalReady = false;
+  let withdrawalBusy = false;
+  let recoveryCsrf = null;
+  const deadlineText = seconds => new Intl.DateTimeFormat('ko-KR',{dateStyle:'long',timeStyle:'long',timeZone:'Asia/Seoul'}).format(new Date(seconds*1000));
+
+  // ── 초기화 ──────────────────────────────────────────────────────────────
+  async function init() {
+    const phase=new URLSearchParams(location.search).get('withdrawal');
+    if(new URLSearchParams(location.search).get('recovery')==='confirm'){await showRecovery();return;}
+    if(phase==='result'){await checkWithdrawalResult();return;}
+    const auth = await client.getState();
+    _session = auth.session;
+    client.onChange(() => { _session = null; _profile = null; showLoginGate(); });
+
+    if (_session) {
+      _profile = await fetchProfile(_session.user.id);
+      showMain();
+      if(phase==='confirm'){
+        const result=await client.request('/api/account/withdrawal/status');
+        withdrawalReady=result.status==='ready';
+        openDeleteModal();
+      }
+    } else {
+      showLoginGate();
+    }
+  }
+
+  async function fetchProfile() { return (await client.getState()).profile; }
+
+  // ── 화면 전환 ────────────────────────────────────────────────────────────
+  function showLoginGate() {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('login-gate').style.display = '';
+    document.getElementById('main-content').style.display = 'none';
+  }
+
+  function showMain() {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('login-gate').style.display = 'none';
+    document.getElementById('main-content').style.display = '';
+    renderProfile();
+  }
+
+  function renderProfile() {
+    const nick = _profile?.nickname || '닉네임 미설정';
+    const email = _session?.user?.email || '';
+    const avatarUrl = _profile?.avatar_url || '';
+
+    document.getElementById('display-nickname').textContent = nick;
+    document.getElementById('display-email').textContent = email;
+    document.getElementById('logout-nick').textContent = nick;
+
+    // 닉네임 인풋 기본값
+    const nickInput = document.getElementById('nick-input');
+    if (_profile?.nickname) nickInput.value = _profile.nickname;
+
+    // 아바타
+    const avatarWrap = document.getElementById('avatar-wrap');
+    if (avatarUrl) {
+      avatarWrap.innerHTML = `<img class="avatar" src="${escHtml(avatarUrl)}" alt="avatar">`;
+    } else {
+      avatarWrap.innerHTML = `<div class="avatar-placeholder">👤</div>`;
+    }
+  }
+
+  function escHtml(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  // ── 닉네임 변경 ─────────────────────────────────────────────────────────
+  async function handleNickSave() {
+    const input = document.getElementById('nick-input');
+    const btn = document.getElementById('btn-nick-save');
+    const val = input.value.trim();
+
+    if (val.length < 2 || val.length > 20) { showToast('닉네임은 2~20자여야 합니다.', 'error'); return; }
+    if (!/^[가-힣a-zA-Z0-9_\-]+$/.test(val)) {
+      showToast('사용할 수 없는 문자가 포함되어 있습니다.', 'error'); return;
+    }
+    if (val === _profile?.nickname) {
+      showToast('현재 닉네임과 동일합니다.', 'error'); return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '확인 중...';
+
+    try {
+      _profile = await client.saveProfile(val);
+      renderProfile();
+      showToast('닉네임이 변경되었습니다.', 'success');
+    } catch (e) {
+      showToast(e.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '저장';
+    }
+  }
+
+  // ── 로그아웃 ────────────────────────────────────────────────────────────
+  async function handleLogout() {
+    const btn = document.getElementById('btn-logout');
+    btn.disabled = true;
+    btn.textContent = '처리 중...';
+    try {
+      await client.logout();
+      // onAuthStateChange에서 showLoginGate 호출됨
+    } catch (e) {
+      showToast(e.message, 'error');
+      btn.disabled = false;
+      btn.textContent = '로그아웃';
+    }
+  }
+
+  // ── 회원 탈퇴 ────────────────────────────────────────────────────────────
+  function openDeleteModal() {
+    document.getElementById('btn-confirm-delete').textContent=withdrawalReady?'30일 탈퇴 대기 및 Google 권한 철회':'Google 본인 확인';
+    document.getElementById('withdrawal-help').textContent=withdrawalReady?'동일 계정 확인이 끝났습니다. 아래 버튼을 누르면 계정이 중지되며 30일 복구 기간이 시작됩니다.':'먼저 Google에서 동일 계정을 확인한 뒤 이 창으로 돌아옵니다.';
+    document.getElementById('modal-delete').classList.add('show');
+  }
+
+  function closeDeleteModal() {
+    if(withdrawalBusy)return;
+    document.getElementById('modal-delete').classList.remove('show');
+    if(withdrawalReady){withdrawalReady=false;client.request('/api/account/withdrawal/cancel',{method:'POST',body:'{}'}).catch(()=>{});}
+  }
+
+  function renderWithdrawalResult(result) {
+    document.getElementById('loading').style.display='none';
+    document.getElementById('login-gate').style.display='none';
+    document.getElementById('main-content').style.display='none';
+    document.getElementById('modal-delete').classList.remove('show');
+    document.getElementById('withdrawal-result').hidden=false;
+    document.getElementById('withdrawal-result-text').textContent=result.accountWithdrawn
+      ? (result.googleRevocation==='succeeded'?'계정이 30일 탈퇴 대기로 전환되었고 Google OAuth 권한 철회도 성공했습니다. Google 연결 화면의 반영은 시간이 걸릴 수 있습니다.':'계정은 중지되었지만 Google 권한 철회는 확인하지 못했습니다. 전체 처리가 완료된 상태가 아닙니다. Google 연결 관리에서 직접 확인해 주세요.')+(result.recoveryDeadline?' 복구 마감: '+deadlineText(result.recoveryDeadline)+'. 마감 전 같은 Google 계정으로 인증하고 복구를 확인하면 기존 정보가 복구됩니다.':'')
+      : '탈퇴 완료를 확인하지 못했습니다. 처리 중이거나 결과 확인 기간이 지났을 수 있습니다. 결과 다시 확인 또는 contact@nodostream.com으로 문의해 주세요. 확인을 위해 새로 가입할 필요는 없습니다.';
+  }
+  async function checkWithdrawalResult(){
+    try{renderWithdrawalResult(await client.request('/api/account/withdrawal/status'));}
+    catch{renderWithdrawalResult({accountWithdrawn:false});}
+  }
+  async function showRecovery(){
+    document.getElementById('loading').style.display='none';
+    document.getElementById('login-gate').style.display='none';
+    document.getElementById('main-content').style.display='none';
+    document.getElementById('recovery-panel').hidden=false;
+    document.getElementById('recovery-confirm').disabled=true;
+    try{
+      const result=await client.request('/api/account/recovery');recoveryCsrf=result.csrfToken;
+      document.getElementById('recovery-text').textContent=result.recoverable?'복구 마감: '+deadlineText(result.recoveryDeadline)+'. 인증만으로는 복구되지 않습니다. 아래에서 명시적으로 확인해 주세요.':'복구할 수 없거나 확인 기간이 지났습니다. 마감 이후에는 기존 계정이 복원되지 않으며, 다시 로그인하여 신규 가입할 수 있습니다.';
+      document.getElementById('recovery-confirm').disabled=!result.recoverable;
+    }catch{document.getElementById('recovery-text').textContent='복구 가능 여부를 확인하지 못했습니다. 새로고침하여 다시 확인해 주세요.';}
+  }
+  async function recoveryAction(action){
+    document.getElementById('recovery-confirm').disabled=true;
+    document.getElementById('recovery-cancel').disabled=true;
+    try{
+      const response=await fetch('/api/account/recovery/'+action,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-CSRF-Token':recoveryCsrf||''},body:'{}'});
+      const result=await response.json();if(!response.ok)throw new Error(result.error?.message||'결과를 확인하지 못했습니다.');
+      if(action==='confirm'){location.assign('/account/');return;}
+      document.getElementById('recovery-text').textContent='복구를 취소했습니다. 계정은 탈퇴 대기로 유지됩니다. Google 연결은 별도로 확인해 주세요.';
+    }catch(e){document.getElementById('recovery-text').textContent=e.message+' 새로고침하여 계정 상태를 확인해 주세요.';}
+  }
+
+  async function handleDeleteAccount() {
+    const btn = document.getElementById('btn-confirm-delete');
+    btn.disabled = true;
+    btn.textContent = '처리 중...';
+    withdrawalBusy=true;
+    try {
+      if(!withdrawalReady){
+        const prepared=await client.request('/api/account/withdrawal/start',{method:'POST',body:'{}'});
+        location.assign(prepared.authorizationUrl);return;
+      }
+      history.replaceState(null,'','/account/?withdrawal=result');
+      const result=await client.request('/api/account/withdrawal/confirm', { method: 'POST', body: '{}' });
+      withdrawalReady=false;renderWithdrawalResult(result);
+    } catch (e) {
+      if (e.code === 'REAUTH_REQUIRED') {
+        withdrawalReady=false;history.replaceState(null,'','/account/');openDeleteModal();showToast(e.message,'error');
+      } else if(new URLSearchParams(location.search).get('withdrawal')==='result')await checkWithdrawalResult();
+      else showToast(e.message || '탈퇴 처리 중 오류가 발생했습니다.', 'error');
+    } finally {
+      withdrawalBusy=false;
+      btn.disabled = false;
+      btn.textContent = withdrawalReady?'30일 탈퇴 대기 및 Google 권한 철회':'Google 본인 확인';
+    }
+  }
+
+  // ── 이벤트 바인딩 ────────────────────────────────────────────────────────
+  document.getElementById('btn-google-login').onclick = () => client.login();
+
+  document.getElementById('btn-nick-save').onclick = handleNickSave;
+  document.getElementById('nick-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleNickSave();
+  });
+
+  document.getElementById('btn-logout').onclick = handleLogout;
+  document.getElementById('btn-delete-account').onclick = openDeleteModal;
+  document.getElementById('btn-cancel-delete').onclick = closeDeleteModal;
+  document.getElementById('btn-confirm-delete').onclick = handleDeleteAccount;
+  document.getElementById('withdrawal-check').onclick=checkWithdrawalResult;
+  document.getElementById('recovery-confirm').onclick=()=>recoveryAction('confirm');
+  document.getElementById('recovery-cancel').onclick=()=>recoveryAction('cancel');
+
+  // 모달 배경 클릭 닫기
+  document.getElementById('modal-delete').onclick = (e) => {
+    if (e.target === document.getElementById('modal-delete')) closeDeleteModal();
+  };
+
+  // 시작
+  init().catch(e => { showLoginGate(); showToast(e.message, 'error'); });
+})();
+</script>
+<footer style="text-align:center;padding:20px"><a href="/privacy.html" style="color:var(--accent)">개인정보처리방침 · nodostream.com</a></footer>
+</body>
+</html>

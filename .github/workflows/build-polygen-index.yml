@@ -1,0 +1,101 @@
+name: Build PolyGen index
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - data/index.json
+      - schemas/nodostream.poly
+      - js/polygen-index-loader.js
+      - js/polygen-packed-index-loader.js
+      - tools/build-packed-index.mjs
+      - tools/build-polygen-browser.mjs
+      - tools/build-polygen-index.mjs
+      - tools/generate-polygen-types.ps1
+      - tools/resolve-polygen.ps1
+      - tools/verify-polygen-packed-index.mjs
+      - tools/verify-polygen-index.ts
+      - polygen.lock.json
+      - .github/workflows/build-polygen-index.yml
+  pull_request:
+    paths:
+      - data/index.json
+      - schemas/nodostream.poly
+      - js/polygen-index-loader.js
+      - js/polygen-packed-index-loader.js
+      - tools/build-packed-index.mjs
+      - tools/build-polygen-browser.mjs
+      - tools/build-polygen-index.mjs
+      - tools/generate-polygen-types.ps1
+      - tools/resolve-polygen.ps1
+      - tools/verify-polygen-packed-index.mjs
+      - tools/verify-polygen-index.ts
+      - polygen.lock.json
+      - .github/workflows/build-polygen-index.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: polygen-index-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "20"
+
+      - name: Install build tools
+        run: npm install --no-save esbuild tsx typescript @types/node
+
+      - name: Generate locked PolyGen TypeScript
+        shell: pwsh
+        run: ./tools/generate-polygen-types.ps1
+
+      - name: Build browser binary refs
+        run: node tools/build-polygen-browser.mjs
+
+      - name: Build index binaries
+        run: node tools/build-polygen-index.mjs
+
+      - name: Verify packed index
+        run: node tools/verify-polygen-packed-index.mjs
+
+      - name: Verify PolyGen row refs
+        run: npx tsx tools/verify-polygen-index.ts
+
+      - name: Check committed generated artifacts
+        if: github.event_name == 'pull_request'
+        run: git diff --exit-code -- data/polygen/index.meta.json data/polygen/index.packed.bin js/generated/browser/nodostream_binary_refs.js
+
+      - name: Report artifact sizes
+        run: |
+          node -e "const fs=require('fs'),z=require('zlib'); for (const p of ['data/index.json','data/polygen/index.packed.bin','data/polygen/index.slim.bin','js/generated/browser/nodostream_binary_refs.js']) { const b=fs.readFileSync(p); console.log(p, 'raw', b.length, 'gzip', z.gzipSync(b).length, 'brotli', z.brotliCompressSync(b).length); }"
+
+      - name: Commit generated index
+        id: commit
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/polygen/index.meta.json data/polygen/index.packed.bin js/generated/browser/nodostream_binary_refs.js
+          if git diff --cached --quiet; then
+            echo "No generated PolyGen index changes."
+            echo "generated_changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "chore: rebuild polygen index"
+            git push
+            echo "generated_changed=true" >> "$GITHUB_OUTPUT"
+          fi
