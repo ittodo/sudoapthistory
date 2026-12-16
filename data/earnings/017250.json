@@ -1,6 +1,14 @@
 {
   "annual": [
     {
+      "year": "2026.09",
+      "stac_yymm": "202609",
+      "revenue": 702.93088872,
+      "operating_profit": 49.27497393,
+      "net_income": 37.57111699,
+      "op_margin": 7.009931519687109
+    },
+    {
       "year": "2025.09",
       "stac_yymm": "202509",
       "revenue": 601,
@@ -180,18 +188,32 @@
   "name": "인터엠",
   "quarterly": [
     {
+      "period": "2026.09 (FY2026 Q4)",
+      "stac_yymm": "202609",
+      "fiscal_year_end": "202609",
+      "fiscal_quarter": 4,
+      "revenue": 204.94097826,
+      "operating_profit": 26.682905,
+      "net_income": 18.64995131,
+      "op_margin": 13.019799762128843,
+      "yoy_revenue": 8.434380031746036,
+      "yoy_op": 11.17877083333334,
+      "qoq_revenue": 7.3808216676930956,
+      "qoq_op": 52.45879605813525
+    },
+    {
       "period": "2026.06 (FY2026 Q3)",
       "stac_yymm": "202606",
       "fiscal_year_end": "202609",
       "fiscal_quarter": 3,
-      "revenue": 191,
-      "operating_profit": 18,
-      "net_income": 19,
-      "op_margin": 9.424083769633508,
-      "yoy_revenue": 27.333333333333332,
-      "yoy_op": 0,
-      "qoq_revenue": 7.303370786516854,
-      "qoq_op": 350
+      "revenue": 190.85435842,
+      "operating_profit": 17.50171567,
+      "net_income": 18.96943601,
+      "op_margin": 9.170194390575658,
+      "yoy_revenue": 27.236238946666674,
+      "yoy_op": -2.768246277777781,
+      "qoq_revenue": 7.22154967415731,
+      "qoq_op": 337.54289174999997
     },
     {
       "period": "2026.03 (FY2026 Q2)",
@@ -629,10 +651,16 @@
     }
   ],
   "ratios": {
-    "roe": 8.32,
-    "eps": 90,
-    "bps": 2215,
-    "debt_ratio": 111.33
+    "period": "2026FY",
+    "basis": "fy",
+    "per": 5.587301587301587,
+    "roe": 8.61094973273509,
+    "eps": 189,
+    "bps": 2340.238738475006,
+    "bps_shares_as_of": "2026-09-30",
+    "debt_ratio": 104.75860045745702,
+    "op_margin": 7.00993151968711,
+    "net_margin": 5.344923319334425
   },
   "ticker": "017250",
   "warnings": [
